@@ -1,4 +1,5 @@
 using FairFare.Domain.Entities;
+using FairFare.BLL.Calculators;
 using FairFare.BLL.Interfaces;
 using FairFare.Domain.Models;
 
@@ -62,8 +63,8 @@ public sealed class FinancialService : IFinancialService
             Payer = tripEvent.Participants.Single(participant => participant.Id == payerId)
         };
 
-        var splitAmount = totalAmount / debtorList.Count;
-        foreach (var debtorId in debtorList)
+        var splitAmounts = new ExpenseShareCalculator().SplitEqually(totalAmount, debtorList);
+        foreach (var (debtorId, splitAmount) in splitAmounts)
         {
             expense.Shares.Add(new ExpenseShare
             {
