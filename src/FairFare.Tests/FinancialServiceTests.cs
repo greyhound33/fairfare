@@ -61,6 +61,17 @@ public class FinancialServiceTests
     }
 
     [Fact]
+    public void AddExpense_rejects_description_longer_than_200_characters()
+    {
+        var service = new FinancialService();
+        var trip = CreateTripWithParticipants("Anna", "Maksym");
+        var tooLong = new string('x', 201);
+
+        Assert.Throws<ArgumentException>(() =>
+            service.AddExpense(trip, tooLong, 50m, trip.Participants[0].Id, new[] { trip.Participants[1].Id }));
+    }
+
+    [Fact]
     public void AddExpense_creates_shares_for_all_selected_debtors_and_uses_trimmed_description()
     {
         var service = new FinancialService();

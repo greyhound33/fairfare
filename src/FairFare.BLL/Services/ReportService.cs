@@ -1,11 +1,20 @@
-using FairFare.Domain.Entities;
 using FairFare.BLL.Interfaces;
+using FairFare.BLL.Logging;
+using FairFare.Domain.Entities;
+using FairFare.Domain.Interfaces;
 using FairFare.Domain.Models;
 
 namespace FairFare.BLL.Services;
 
 public sealed class ReportService : IReportService
 {
+    private readonly IAppLogger _logger;
+
+    public ReportService(IAppLogger? logger = null)
+    {
+        _logger = logger ?? NullAppLogger.Instance;
+    }
+
     public Report CreateReport(TripEvent tripEvent, IReadOnlyList<BalanceEntry> balances, IReadOnlyList<Transfer> transfers)
     {
         if (tripEvent is null)
@@ -50,6 +59,7 @@ public sealed class ReportService : IReportService
         };
 
         tripEvent.Reports.Add(report);
+        _logger.Info($"Generated report '{report.Title}' with {transfers.Count} transfer(s).");
         return report;
     }
 }

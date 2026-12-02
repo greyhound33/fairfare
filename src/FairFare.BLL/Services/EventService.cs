@@ -1,18 +1,34 @@
-using FairFare.Domain.Entities;
 using FairFare.BLL.Interfaces;
+using FairFare.BLL.Logging;
+using FairFare.Domain.Entities;
+using FairFare.Domain.Interfaces;
 
 namespace FairFare.BLL.Services;
 
 public sealed class EventService : IEventService
 {
+    private readonly IAppLogger _logger;
+
+    public EventService(IAppLogger? logger = null)
+    {
+        _logger = logger ?? NullAppLogger.Instance;
+    }
+
     public TripEvent CreateEvent(string title)
     {
+        var normalizedTitle = string.IsNullOrWhiteSpace(title) ? "New trip" : title.Trim();
+        if (normalizedTitle.Length > 200)
+        {
+            throw new ArgumentException("Trip title must not exceed 200 characters.", nameof(title));
+        }
+
         var tripEvent = new TripEvent
         {
-            Title = string.IsNullOrWhiteSpace(title) ? "New trip" : title.Trim(),
+            Title = normalizedTitle,
             IsActive = true
         };
 
+        _logger.Info($"Created trip '{tripEvent.Title}' ({tripEvent.Id}).");
         return tripEvent;
     }
 
@@ -31,8 +47,14 @@ public sealed class EventService : IEventService
             throw new ArgumentException("Participant name is required.", nameof(participantName));
         }
 
+        if (name.Length > 150)
+        {
+            throw new ArgumentException("Participant name must not exceed 150 characters.", nameof(participantName));
+        }
+
         if (tripEvent.Participants.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
+            _logger.Warn($"Rejected duplicate participant '{name}' in trip '{tripEvent.Title}'.");
             throw new InvalidOperationException("Participant already exists in this trip.");
         }
 
@@ -42,6 +64,8 @@ public sealed class EventService : IEventService
             EventId = tripEvent.Id,
             Event = tripEvent
         });
+
+        _logger.Info($"Added participant '{name}' to trip '{tripEvent.Title}'.");
     }
 
     public void RemoveParticipant(TripEvent tripEvent, Guid participantId)
@@ -61,18 +85,12 @@ public sealed class EventService : IEventService
 
         if (tripEvent.Expenses.Any(expense => expense.PayerId == participantId || expense.Shares.Any(share => share.DebtorId == participantId)))
         {
+            _logger.Warn($"Blocked removal of participant '{participant.Name}' linked to expenses.");
             throw new InvalidOperationException("Participant is still linked to an expense and cannot be removed.");
         }
 
         tripEvent.Participants.Remove(participant);
-    }
-
-    private static void EnsureActive(TripEvent tripEvent)
-    {
-        if (!tripEvent.IsActive)
-        {
-            throw new InvalidOperationException("Completed trip cannot be changed.");
-        }
+        _logger.Info($"Removed participant '{participant.Name}' from trip '{tripEvent.Title}'.");
     }
 
     public void UpdateStatus(TripEvent tripEvent, bool isActive)
@@ -83,5 +101,14 @@ public sealed class EventService : IEventService
         }
 
         tripEvent.IsActive = isActive;
+        _logger.Info($"Updated trip '{tripEvent.Title}' active status to {isActive}.");
+    }
+
+    private static void EnsureActive(TripEvent tripEvent)
+    {
+        if (!tripEvent.IsActive)
+        {
+            throw new InvalidOperationException("Completed trip cannot be changed.");
+        }
     }
 }

@@ -1,11 +1,20 @@
 using FairFare.BLL.Interfaces;
+using FairFare.BLL.Logging;
 using FairFare.Domain.Entities;
+using FairFare.Domain.Interfaces;
 using FairFare.Domain.Models;
 
 namespace FairFare.BLL.Services;
 
 public sealed class FinancialService : IFinancialService
 {
+    private readonly IAppLogger _logger;
+
+    public FinancialService(IAppLogger? logger = null)
+    {
+        _logger = logger ?? NullAppLogger.Instance;
+    }
+
     public ExpenseValidationResult ValidateExpense(TripEvent tripEvent, Guid payerId, decimal totalAmount, IEnumerable<Guid> debtorIds)
     {
         if (tripEvent is null)
@@ -60,21 +69,29 @@ public sealed class FinancialService : IFinancialService
             throw new ArgumentNullException(nameof(debtorIds));
         }
 
+        var normalizedDescription = string.IsNullOrWhiteSpace(description) ? "Trip expense" : description.Trim();
+        if (normalizedDescription.Length > 200)
+        {
+            throw new ArgumentException("Expense description must not exceed 200 characters.", nameof(description));
+        }
+
         var debtorList = debtorIds.Distinct().ToList();
         var validation = ValidateExpense(tripEvent, payerId, totalAmount, debtorList);
         if (!validation.IsValid)
         {
+            _logger.Warn($"Expense validation failed in trip '{tripEvent.Title}': {validation.Message}");
             throw new InvalidOperationException(validation.Message);
         }
 
+        var payer = tripEvent.Participants.Single(participant => participant.Id == payerId);
         var expense = new Expense
         {
-            Description = string.IsNullOrWhiteSpace(description) ? "Trip expense" : description.Trim(),
+            Description = normalizedDescription,
             TotalAmount = totalAmount,
             PayerId = payerId,
             EventId = tripEvent.Id,
             Event = tripEvent,
-            Payer = tripEvent.Participants.Single(participant => participant.Id == payerId)
+            Payer = payer
         };
 
         var totalCents = (long)decimal.Round(totalAmount * 100m, 0, MidpointRounding.AwayFromZero);
@@ -98,6 +115,7 @@ public sealed class FinancialService : IFinancialService
         }
 
         tripEvent.Expenses.Add(expense);
+        _logger.Info($"Recorded expense '{expense.Description}' ({expense.TotalAmount:F2}) paid by '{payer.Name}', split across {count} participant(s).");
         return expense;
     }
 

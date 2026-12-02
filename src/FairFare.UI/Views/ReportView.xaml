@@ -1,0 +1,17 @@
+﻿<UserControl x:Class="FairFare.UI.Views.ReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Margin="12" Padding="16" Background="#F7FAFF" CornerRadius="12">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Button Grid.Row="0" Content="Generate report" Command="{Binding GenerateReportCommand}" Padding="10,6" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding ReportSummary}" FontSize="14" TextWrapping="Wrap"/>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>
