@@ -14,4 +14,8 @@
     <ProjectReference Include="..\FairFare.DAL\FairFare.DAL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Assets\app_icon.jpg" />
+  </ItemGroup>
+
 </Project>

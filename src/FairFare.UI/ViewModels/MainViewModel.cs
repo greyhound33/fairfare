@@ -58,6 +58,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand AddParticipantCommand { get; }
     public ICommand RemoveParticipantCommand { get; }
     public ICommand AddExpenseCommand { get; }
+    public ICommand OpenExpenseWindowCommand { get; }
     public ICommand AddRouteLocationCommand { get; }
     public ICommand GenerateReportCommand { get; }
 
@@ -90,6 +91,7 @@ public class MainViewModel : INotifyPropertyChanged
         AddParticipantCommand = new RelayCommand(AddParticipant);
         RemoveParticipantCommand = new RelayCommand(RemoveParticipant);
         AddExpenseCommand = new RelayCommand(AddExpense);
+        OpenExpenseWindowCommand = new RelayCommand(OpenExpenseWindow);
         AddRouteLocationCommand = new RelayCommand(AddRouteLocation);
         GenerateReportCommand = new RelayCommand(GenerateReport);
 
@@ -353,6 +355,21 @@ public class MainViewModel : INotifyPropertyChanged
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             ErrorMessage = ex.Message;
+        }
+    }
+
+    private void OpenExpenseWindow()
+    {
+        var window = new Views.ExpenseWindow(new ExpenseWindowViewModel(_trip))
+        {
+            Owner = System.Windows.Application.Current.MainWindow
+        };
+
+        if (window.ShowDialog() == true)
+        {
+            ErrorMessage = string.Empty;
+            Save();
+            RefreshView();
         }
     }
 
