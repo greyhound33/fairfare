@@ -57,6 +57,19 @@
                         <TextBlock Text="Payer" FontWeight="Bold" Margin="0,0,0,6"/>
                         <ComboBox ItemsSource="{Binding Payers}" SelectedItem="{Binding SelectedPayer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
 
+                        <TextBlock Text="Split between" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <Border BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,12" MaxHeight="160">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SplitParticipants}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+
                         <Button Content="Add expense" Command="{Binding AddExpenseCommand}" Padding="8,4"/>
                     </StackPanel>
 
@@ -69,11 +82,30 @@
             </TabItem>
 
             <TabItem Header="Balances">
-                <Border Margin="12" Padding="16" Background="#F7FAFF" CornerRadius="12">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock Text="{Binding BalanceSummary}" FontSize="15" TextWrapping="Wrap"/>
-                    </ScrollViewer>
-                </Border>
+                <Grid Margin="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Margin="0,0,8,0" Padding="16" Background="#F7FAFF" CornerRadius="12">
+                        <StackPanel>
+                            <TextBlock Text="Net balances" FontWeight="Bold" FontSize="17" Margin="0,0,0,12"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding BalanceSummary}" FontSize="15" TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Margin="8,0,0,0" Padding="16" Background="#F7FAFF" CornerRadius="12">
+                        <StackPanel>
+                            <TextBlock Text="Optimized settlement plan" FontWeight="Bold" FontSize="17" Margin="0,0,0,12"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding SettlementSummary}" FontSize="15" TextWrapping="Wrap"/>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </TabItem>
 
             <TabItem Header="Route">

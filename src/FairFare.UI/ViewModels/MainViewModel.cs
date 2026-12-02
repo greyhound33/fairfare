@@ -1,12 +1,12 @@
-﻿using FairFare.BLL.Interfaces;
-using FairFare.BLL.Services;
-using FairFare.Domain.Entities;
-using FairFare.Domain.Models;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Input;
+using FairFare.BLL.Interfaces;
+using FairFare.BLL.Services;
+using FairFare.Domain.Entities;
+using FairFare.Domain.Models;
 
 namespace FairFare.UI.ViewModels;
 
@@ -29,6 +29,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _routeOrder = "1";
     private string _tripSummary = string.Empty;
     private string _balanceSummary = string.Empty;
+    private string _settlementSummary = string.Empty;
     private string _expenseSummary = string.Empty;
     private string _routeSummary = string.Empty;
     private string _reportSummary = string.Empty;
@@ -38,6 +39,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     public ObservableCollection<string> Participants { get; } = new();
     public ObservableCollection<string> Payers { get; } = new();
+    public ObservableCollection<SplitParticipantItem> SplitParticipants { get; } = new();
 
     public string TripTitle { get => _tripTitle; set => SetProperty(ref _tripTitle, value); }
     public string ParticipantName { get => _participantName; set => SetProperty(ref _participantName, value); }
@@ -49,6 +51,7 @@ public class MainViewModel : INotifyPropertyChanged
     public string RouteOrder { get => _routeOrder; set => SetProperty(ref _routeOrder, value); }
     public string TripSummary { get => _tripSummary; private set => SetProperty(ref _tripSummary, value); }
     public string BalanceSummary { get => _balanceSummary; private set => SetProperty(ref _balanceSummary, value); }
+    public string SettlementSummary { get => _settlementSummary; private set => SetProperty(ref _settlementSummary, value); }
     public string ExpenseSummary { get => _expenseSummary; private set => SetProperty(ref _expenseSummary, value); }
     public string RouteSummary { get => _routeSummary; private set => SetProperty(ref _routeSummary, value); }
     public string ReportSummary { get => _reportSummary; private set => SetProperty(ref _reportSummary, value); }
@@ -129,12 +132,22 @@ public class MainViewModel : INotifyPropertyChanged
     private void RefreshView()
     {
         var selectedPayer = SelectedPayer;
+        var previousSelections = SplitParticipants.ToDictionary(item => item.ParticipantId, item => item.IsSelected);
+
         Participants.Clear();
         Payers.Clear();
+        SplitParticipants.Clear();
+
         foreach (var participant in _trip.Participants)
         {
             Participants.Add(participant.Name);
             Payers.Add(participant.Name);
+            SplitParticipants.Add(new SplitParticipantItem
+            {
+                ParticipantId = participant.Id,
+                Name = participant.Name,
+                IsSelected = previousSelections.TryGetValue(participant.Id, out var wasSelected) ? wasSelected : true
+            });
         }
 
         SelectedPayer = selectedPayer is not null && Payers.Contains(selectedPayer)
@@ -142,12 +155,13 @@ public class MainViewModel : INotifyPropertyChanged
             : Payers.FirstOrDefault();
 
         var balances = _financialService.CalculateBalances(_trip);
+        var transfers = _financialService.OptimizeTransfers(_trip);
+
         TripTitle = _trip.Title;
         TripSummary = BuildTripSummary();
         BalanceSummary = BuildBalanceSummary(balances);
+        SettlementSummary = BuildSettlementSummary(transfers);
         ExpenseSummary = BuildExpenseSummary();
-
-        var transfers = _financialService.OptimizeTransfers(_trip);
         RouteSummary = BuildRouteSummary();
         ReportSummary = BuildReportSummary(balances, transfers);
     }
@@ -183,6 +197,24 @@ public class MainViewModel : INotifyPropertyChanged
         return builder.ToString();
     }
 
+    private string BuildSettlementSummary(IReadOnlyList<Transfer> transfers)
+    {
+        if (transfers.Count == 0)
+        {
+            return "All balances are settled. No transfers required.";
+        }
+
+        var builder = new StringBuilder();
+        foreach (var transfer in transfers)
+        {
+            var fromName = _trip.Participants.Single(participant => participant.Id == transfer.FromParticipantId).Name;
+            var toName = _trip.Participants.Single(participant => participant.Id == transfer.ToParticipantId).Name;
+            builder.AppendLine($"{fromName} pays {transfer.Amount:C} to {toName}.");
+        }
+
+        return builder.ToString();
+    }
+
     private string BuildExpenseSummary()
     {
         if (_trip.Expenses.Count == 0)
@@ -194,7 +226,10 @@ public class MainViewModel : INotifyPropertyChanged
         foreach (var expense in _trip.Expenses)
         {
             var payer = _trip.Participants.Single(p => p.Id == expense.PayerId).Name;
-            builder.AppendLine($"{expense.Description}: {expense.TotalAmount:C} paid by {payer}");
+            var debtors = expense.Shares
+                .Select(share => _trip.Participants.FirstOrDefault(p => p.Id == share.DebtorId)?.Name)
+                .Where(name => name is not null);
+            builder.AppendLine($"{expense.Description}: {expense.TotalAmount:C} paid by {payer} (split: {string.Join(", ", debtors)})");
         }
 
         return builder.ToString();
@@ -341,7 +376,10 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         var payer = _trip.Participants.Single(participant => participant.Name == payerName);
-        var debtorIds = _trip.Participants.Select(participant => participant.Id).ToList();
+        var debtorIds = SplitParticipants
+            .Where(item => item.IsSelected)
+            .Select(item => item.ParticipantId)
+            .ToList();
 
         try
         {
@@ -403,6 +441,31 @@ public class MainViewModel : INotifyPropertyChanged
         field = value;
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         return true;
+    }
+
+    public sealed class SplitParticipantItem : INotifyPropertyChanged
+    {
+        private bool _isSelected = true;
+
+        public Guid ParticipantId { get; init; }
+        public string Name { get; init; } = string.Empty;
+
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set
+            {
+                if (_isSelected == value)
+                {
+                    return;
+                }
+
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
     }
 
     private sealed class RelayCommand(Action execute) : ICommand

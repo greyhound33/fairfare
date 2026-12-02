@@ -1,5 +1,5 @@
-using FairFare.Domain.Entities;
 using FairFare.BLL.Interfaces;
+using FairFare.Domain.Entities;
 using FairFare.Domain.Models;
 
 namespace FairFare.BLL.Services;
@@ -11,6 +11,16 @@ public sealed class FinancialService : IFinancialService
         if (tripEvent is null)
         {
             throw new ArgumentNullException(nameof(tripEvent));
+        }
+
+        if (debtorIds is null)
+        {
+            throw new ArgumentNullException(nameof(debtorIds));
+        }
+
+        if (!tripEvent.IsActive)
+        {
+            return new ExpenseValidationResult { IsValid = false, Message = "Completed trip cannot be changed." };
         }
 
         var debtors = debtorIds.Distinct().ToList();
@@ -45,6 +55,11 @@ public sealed class FinancialService : IFinancialService
             throw new ArgumentNullException(nameof(tripEvent));
         }
 
+        if (debtorIds is null)
+        {
+            throw new ArgumentNullException(nameof(debtorIds));
+        }
+
         var debtorList = debtorIds.Distinct().ToList();
         var validation = ValidateExpense(tripEvent, payerId, totalAmount, debtorList);
         if (!validation.IsValid)
@@ -62,16 +77,23 @@ public sealed class FinancialService : IFinancialService
             Payer = tripEvent.Participants.Single(participant => participant.Id == payerId)
         };
 
-        var splitAmount = totalAmount / debtorList.Count;
-        foreach (var debtorId in debtorList)
+        var totalCents = (long)decimal.Round(totalAmount * 100m, 0, MidpointRounding.AwayFromZero);
+        var count = debtorList.Count;
+        var baseCents = totalCents / count;
+        var remainderCents = (int)(totalCents % count);
+
+        for (var i = 0; i < count; i++)
         {
+            var debtorId = debtorList[i];
+            var shareCents = baseCents + (i < remainderCents ? 1 : 0);
+
             expense.Shares.Add(new ExpenseShare
             {
                 ExpenseId = expense.Id,
                 Expense = expense,
                 DebtorId = debtorId,
                 Debtor = tripEvent.Participants.Single(participant => participant.Id == debtorId),
-                OwedAmount = splitAmount
+                OwedAmount = shareCents / 100m
             });
         }
 
@@ -113,7 +135,7 @@ public sealed class FinancialService : IFinancialService
             {
                 ParticipantId = participant.Id,
                 ParticipantName = participant.Name,
-                Amount = balances[participant.Id]
+                Amount = Math.Round(balances[participant.Id], 2, MidpointRounding.AwayFromZero)
             })
             .OrderBy(entry => entry.ParticipantName)
             .ToList();
@@ -143,11 +165,13 @@ public sealed class FinancialService : IFinancialService
         {
             var debtorId = debtors
                 .OrderByDescending(pair => pair.Value)
+                .ThenBy(pair => pair.Key)
                 .Select(pair => pair.Key)
                 .First();
 
             var creditorId = creditors
                 .OrderByDescending(pair => pair.Value)
+                .ThenBy(pair => pair.Key)
                 .Select(pair => pair.Key)
                 .First();
 
