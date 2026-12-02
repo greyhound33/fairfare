@@ -3,115 +3,443 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        Title="FairFare" Height="740" Width="1100" WindowStartupLocation="CenterScreen">
-    <Grid Margin="16">
+        Title="FairFare" Height="780" Width="1100" MinHeight="640" MinWidth="900"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="HeaderBrush" Color="#8BBCD3"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#F4F9FC"/>
+        <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TitleBrush" Color="#2C5270"/>
+        <SolidColorBrush x:Key="LabelBrush" Color="#3D5F72"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#5A809E"/>
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#5F93AD"/>
+        <SolidColorBrush x:Key="SecondaryBrush" Color="#86B0C6"/>
+        <SolidColorBrush x:Key="AvatarBrush" Color="#72AFCB"/>
+        <SolidColorBrush x:Key="AvatarFaceBrush" Color="#C6E7F6"/>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource LabelBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="8,0,0,6"/>
+        </Style>
+
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TitleBrush}"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="SummaryText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#1F3A4A"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="LineHeight" Value="24"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- Закруглена картка з легкою тінню -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="15" Direction="270" ShadowDepth="4" Opacity="0.08"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Поле введення з закругленими кутами -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
+            <Setter Property="Foreground" Value="#1F3A4A"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#C9E1EC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="22"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Випадний список у тому ж стилі -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="16,0,10,0"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
+            <Setter Property="BorderBrush" Value="#C9E1EC"/>
+        </Style>
+
+        <!-- Закруглена кнопка: основна -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryBrush}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="22,0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Pill" Background="{TemplateBinding Background}" CornerRadius="22"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.15" Color="#2F5F7C"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Pill" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Закруглена кнопка: другорядна -->
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="{StaticResource SecondaryBrush}"/>
+        </Style>
+
+        <!-- Світла кнопка з обведенням (як «Зареєструватися» на макеті) -->
+        <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Pill" Background="#F4F9FC" CornerRadius="22" BorderBrush="{StaticResource SecondaryBrush}"
+                                BorderThickness="2" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="#E6F2F8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Список учасників -->
+        <Style x:Key="ParticipantItem" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="#E2F2FA" CornerRadius="20" Padding="5,4,14,4">
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="32" Height="32">
+                                    <Grid.Clip>
+                                        <EllipseGeometry Center="16,16" RadiusX="16" RadiusY="16"/>
+                                    </Grid.Clip>
+                                    <Ellipse Fill="{StaticResource AvatarBrush}"/>
+                                    <Ellipse Fill="{StaticResource AvatarFaceBrush}" Width="12" Height="12" VerticalAlignment="Top" Margin="0,6,0,0"/>
+                                    <Ellipse Fill="{StaticResource AvatarFaceBrush}" Width="24" Height="18" VerticalAlignment="Top" Margin="0,21,0,0"/>
+                                </Grid>
+                                <ContentPresenter VerticalAlignment="Center" Margin="10,0,0,0" TextElement.FontSize="15"
+                                                  TextElement.Foreground="#1F3A4A"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#D2E8F3"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#BFDDEC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Вкладки у вигляді «таблеток» -->
+        <Style TargetType="TabItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Pill" Background="#DCEEF6" CornerRadius="20" Padding="22,9" Margin="0,0,10,16">
+                            <ContentPresenter x:Name="Header" ContentSource="Header" HorizontalAlignment="Center"
+                                              TextElement.Foreground="{StaticResource MutedBrush}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="#CDE5F0"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="{StaticResource PrimaryBrush}"/>
+                                <Setter TargetName="Header" Property="TextElement.Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TabPanel IsItemsHost="True"/>
+                            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Фон як на макетах: світлий блакитний градієнт -->
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#EEF6F9" Offset="0"/>
+                <GradientStop Color="#B8DCE8" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
         <Grid.RowDefinitions>
+            <RowDefinition Height="104"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"/>
-        <TabControl Grid.Row="1">
-            <TabItem Header="Trip">
-                <Grid Margin="12">
+
+        <!-- Шапка: логотип, сповіщення, профіль -->
+        <Grid Background="{StaticResource HeaderBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Image Source="pack://application:,,,/FairFare.UI;component/Assets/app_icon.jpg" Width="96" Height="96"
+                   Margin="14,0,0,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,40,0">
+                <!-- Дзвіночок -->
+                <Border Width="54" Height="54" CornerRadius="27" Background="#E3F1F8" Margin="0,0,16,0">
+                    <Path Stroke="{StaticResource MutedBrush}" StrokeThickness="1.8" StrokeLineJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Data="M 14,3 C 9,3 6.5,7 6.5,11.5 L 6.5,17 L 4,20.5 L 24,20.5 L 21.5,17 L 21.5,11.5 C 21.5,7 19,3 14,3 Z M 11,23.5 C 11.5,25.5 16.5,25.5 17,23.5 M 14,1 L 14,3"/>
+                </Border>
+                <!-- Профіль -->
+                <Border Height="54" CornerRadius="27" Background="#F4F9FC" Padding="3,3,26,3">
+                    <StackPanel Orientation="Horizontal">
+                        <Grid Width="48" Height="48">
+                            <Grid.Clip>
+                                <EllipseGeometry Center="24,24" RadiusX="24" RadiusY="24"/>
+                            </Grid.Clip>
+                            <Ellipse Fill="{StaticResource AvatarBrush}"/>
+                            <Ellipse Fill="{StaticResource AvatarFaceBrush}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,9,0,0"/>
+                            <Ellipse Fill="{StaticResource AvatarFaceBrush}" Width="36" Height="26" VerticalAlignment="Top" Margin="0,31,0,0"/>
+                        </Grid>
+                        <TextBlock Text="Мій профіль" FontSize="14" Foreground="{StaticResource MutedBrush}"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Заголовок сторінки та повідомлення про помилку -->
+        <StackPanel Grid.Row="1" Margin="40,20,40,12">
+            <TextBlock Text="Ваша подорож" FontSize="34" Foreground="{StaticResource TitleBrush}"/>
+            <TextBlock Text="Плануйте пригоди та діліть спільні витрати з друзями без зайвих зусиль"
+                       FontSize="15" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick" FontSize="14" TextWrapping="Wrap" Margin="0,8,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+
+        <TabControl Grid.Row="2" Margin="40,0,40,28">
+            <TabItem Header="Подорож">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="1.9*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Trip title" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding TripTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-                        <Button Content="Create trip" Command="{Binding CreateTripCommand}" Padding="8,4" Margin="0,0,0,16"/>
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Назва подорожі" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Text="{Binding TripTitle, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Content="+ Створити подорож" Command="{Binding CreateTripCommand}"
+                                        Style="{StaticResource PrimaryButton}" Margin="0,0,0,18"/>
 
-                        <TextBlock Text="Add participant" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding ParticipantName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
-                        <Button Content="Add participant" Command="{Binding AddParticipantCommand}" Padding="8,4"/>
+                                <TextBlock Text="Новий учасник" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Text="{Binding ParticipantName, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Content="Додати учасника" Command="{Binding AddParticipantCommand}"
+                                        Style="{StaticResource SecondaryButton}"/>
+                            </StackPanel>
 
-                        <ListBox ItemsSource="{Binding Participants}" SelectedItem="{Binding SelectedParticipant}" Margin="0,12,0,0" Height="180"/>
-                        <Button Content="Remove selected participant" Command="{Binding RemoveParticipantCommand}" Padding="8,4" Margin="0,8,0,0"/>
-                    </StackPanel>
+                            <ListBox Grid.Row="1" ItemsSource="{Binding Participants}" SelectedItem="{Binding SelectedParticipant}"
+                                     ItemContainerStyle="{StaticResource ParticipantItem}" Margin="0,6,0,10" MinHeight="80"
+                                     Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
 
-                    <Border Grid.Column="1" Padding="16" Background="#F8FBFF" CornerRadius="12">
+                            <Button Grid.Row="2" Content="Видалити вибраного учасника" Command="{Binding RemoveParticipantCommand}"
+                                    Style="{StaticResource OutlineButton}" Margin="0"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="Trip overview" FontWeight="Bold" FontSize="18" Margin="0,0,0,12"/>
-                            <TextBlock Text="{Binding TripSummary}" TextWrapping="Wrap" FontSize="14"/>
+                            <TextBlock Text="Огляд подорожі" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding TripSummary}" Style="{StaticResource SummaryText}"/>
                         </StackPanel>
                     </Border>
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Expenses">
-                <Grid Margin="12">
+            <TabItem Header="Витрати">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="1.9*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Description" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-
-                        <TextBlock Text="Amount" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-
-                        <TextBlock Text="Payer" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <ComboBox ItemsSource="{Binding Payers}" SelectedItem="{Binding SelectedPayer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-
-                        <Button Content="Add expense" Command="{Binding AddExpenseCommand}" Padding="8,4"/>
-                    </StackPanel>
-
-                    <Border Grid.Column="1" Padding="16" Background="#F7FAFF" CornerRadius="12">
+                    <Border Style="{StaticResource Card}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding ExpenseSummary}" TextWrapping="Wrap" FontSize="14"/>
+                            <StackPanel>
+                                <TextBlock Text="Опис витрати" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="Сума" Style="{StaticResource FieldLabel}"/>
+                                <TextBox Text="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="Хто платив?" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox ItemsSource="{Binding Payers}" SelectedItem="{Binding SelectedPayer, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Button Content="Додати порівну на всіх" Command="{Binding AddExpenseCommand}"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,4,0,10"/>
+                                <Button Content="+ Нова витрата" Command="{Binding OpenExpenseWindowCommand}"
+                                        Style="{StaticResource PrimaryButton}"/>
+                            </StackPanel>
                         </ScrollViewer>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Витрати подорожі" Style="{StaticResource CardTitle}"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding ExpenseSummary}" Style="{StaticResource SummaryText}"/>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Balances">
-                <Border Margin="12" Padding="16" Background="#F7FAFF" CornerRadius="12">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock Text="{Binding BalanceSummary}" FontSize="15" TextWrapping="Wrap"/>
-                    </ScrollViewer>
+            <TabItem Header="Баланси">
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Баланси учасників" Style="{StaticResource CardTitle}"/>
+                        <TextBlock DockPanel.Dock="Top" Text="Додатний баланс — учаснику винні, від'ємний — учасник винен."
+                                   Foreground="{StaticResource MutedBrush}" FontSize="13" Margin="0,-6,0,12"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding BalanceSummary}" Style="{StaticResource SummaryText}"/>
+                        </ScrollViewer>
+                    </DockPanel>
                 </Border>
             </TabItem>
 
-            <TabItem Header="Route">
-                <Grid Margin="12">
+            <TabItem Header="Маршрут">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="1.9*"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                        <TextBlock Text="Location name" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding RouteLocationName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Назва локації" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding RouteLocationName, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBlock Text="Order" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TextBox Text="{Binding RouteOrder, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                            <TextBlock Text="Порядок відвідування" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding RouteOrder, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <Button Content="Add route location" Command="{Binding AddRouteLocationCommand}" Padding="8,4"/>
-                    </StackPanel>
+                            <Button Content="+ Додати зупинку" Command="{Binding AddRouteLocationCommand}"
+                                    Style="{StaticResource PrimaryButton}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
 
-                    <Border Grid.Column="1" Padding="16" Background="#F7FAFF" CornerRadius="12">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding RouteSummary}" TextWrapping="Wrap" FontSize="14"/>
-                        </ScrollViewer>
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Маршрут" Style="{StaticResource CardTitle}"/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <TextBlock Text="{Binding RouteSummary}" Style="{StaticResource SummaryText}"/>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Report">
-                <Border Margin="12" Padding="16" Background="#F7FAFF" CornerRadius="12">
+            <TabItem Header="Звіт">
+                <Border Style="{StaticResource Card}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <Button Grid.Row="0" Content="Generate report" Command="{Binding GenerateReportCommand}" Padding="10,6" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+                        <Grid>
+                            <TextBlock Text="Підсумковий звіт" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                            <Button Content="Сформувати звіт" Command="{Binding GenerateReportCommand}"
+                                    Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,0,0,12"/>
+                        </Grid>
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding ReportSummary}" FontSize="14" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ReportSummary}" Style="{StaticResource SummaryText}"/>
                         </ScrollViewer>
                     </Grid>
                 </Border>
