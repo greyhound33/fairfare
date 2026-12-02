@@ -78,6 +78,37 @@ public sealed class ExpenseShareCalculator
     }
 
     /// <summary>
+    /// Ділить суму за відсотками, які вказав користувач. Відсотки мають бути від 0 до 100,
+    /// не більше двох знаків після коми, і в сумі давати рівно 100.
+    /// </summary>
+    public IReadOnlyList<ShareAmount> SplitByPercentages(decimal totalAmount, IEnumerable<KeyValuePair<Guid, decimal>> percentages)
+    {
+        ArgumentNullException.ThrowIfNull(percentages);
+
+        var entries = percentages.ToList();
+
+        if (entries.Any(entry => entry.Value < 0m || entry.Value > 100m))
+        {
+            throw new ArgumentException("Each percentage must be between 0 and 100.", nameof(percentages));
+        }
+
+        if (entries.Any(entry => !MoneyMath.HasAtMostTwoDecimals(entry.Value)))
+        {
+            throw new ArgumentException("Percentage must have at most two decimal places.", nameof(percentages));
+        }
+
+        var sum = entries.Sum(entry => entry.Value);
+        if (sum != 100m)
+        {
+            throw new ArgumentException(
+                FormattableString.Invariant($"Percentages must add up to 100 (now {sum:0.##})."),
+                nameof(percentages));
+        }
+
+        return SplitByWeights(totalAmount, entries);
+    }
+
+    /// <summary>
     /// Приймає точні суми для кожного боржника, введені користувачем, і перевіряє,
     /// що вони в сумі дають загальну суму витрати.
     /// </summary>

@@ -152,6 +152,57 @@ public class ExpenseShareCalculatorTests
     }
 
     [Fact]
+    public void SplitByPercentages_divides_by_percent_and_keeps_exact_total()
+    {
+        var ids = Ids(3);
+
+        var shares = _calculator.SplitByPercentages(250m, new Dictionary<Guid, decimal>
+        {
+            [ids[0]] = 50m,
+            [ids[1]] = 30m,
+            [ids[2]] = 20m
+        });
+
+        Assert.Equal(new[] { 125m, 75m, 50m }, shares.Select(share => share.Amount));
+    }
+
+    [Fact]
+    public void SplitByPercentages_accepts_equal_split_percentages_with_cents()
+    {
+        var ids = Ids(3);
+        var percentages = _calculator.SplitEqually(100m, ids)
+            .Select(share => new KeyValuePair<Guid, decimal>(share.DebtorId, share.Amount));
+
+        var shares = _calculator.SplitByPercentages(100m, percentages);
+
+        Assert.Equal(new[] { 33.34m, 33.33m, 33.33m }, shares.Select(share => share.Amount));
+    }
+
+    [Theory]
+    [InlineData(50, 40)]
+    [InlineData(60, 50)]
+    public void SplitByPercentages_rejects_percentages_not_adding_up_to_100(decimal first, decimal second)
+    {
+        var ids = Ids(2);
+
+        var error = Assert.Throws<ArgumentException>(() =>
+            _calculator.SplitByPercentages(100m, new Dictionary<Guid, decimal> { [ids[0]] = first, [ids[1]] = second }));
+
+        Assert.Contains("must add up to 100", error.Message);
+    }
+
+    [Fact]
+    public void SplitByPercentages_rejects_out_of_range_or_too_precise_percentages()
+    {
+        var ids = Ids(2);
+
+        Assert.Throws<ArgumentException>(() =>
+            _calculator.SplitByPercentages(100m, new Dictionary<Guid, decimal> { [ids[0]] = 120m, [ids[1]] = -20m }));
+        Assert.Throws<ArgumentException>(() =>
+            _calculator.SplitByPercentages(100m, new Dictionary<Guid, decimal> { [ids[0]] = 33.333m, [ids[1]] = 66.667m }));
+    }
+
+    [Fact]
     public void SplitByExactAmounts_accepts_amounts_that_match_total()
     {
         var ids = Ids(3);
