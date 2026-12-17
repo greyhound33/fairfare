@@ -280,13 +280,13 @@
                 <ItemsControl ItemsSource="{Binding Trips}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <WrapPanel/>
+                            <StackPanel/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="500" Height="290" Background="White" CornerRadius="24"
-                                    Margin="0,0,24,20" Padding="25">
+                            <Border Height="290" Background="White" CornerRadius="24"
+                                    Margin="0,0,0,20" Padding="25">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="15" Direction="270" ShadowDepth="4" Opacity="0.10"/>
                                 </Border.Effect>
