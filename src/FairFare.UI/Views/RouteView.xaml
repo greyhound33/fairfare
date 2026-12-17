@@ -13,13 +13,13 @@
                 <DropShadowEffect BlurRadius="12" Direction="270" ShadowDepth="2" Opacity="0.07"/>
             </Border.Effect>
             <StackPanel>
-            <TextBlock Text="Location name" FontWeight="SemiBold" Foreground="#2C5270" Margin="0,0,0,7"/>
+            <TextBlock Text="Назва місця" FontWeight="SemiBold" Foreground="#2C5270" Margin="0,0,0,7"/>
             <TextBox Text="{Binding RouteLocationName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14"/>
 
-            <TextBlock Text="Order" FontWeight="SemiBold" Foreground="#2C5270" Margin="0,0,0,7"/>
+            <TextBlock Text="Порядок зупинки" FontWeight="SemiBold" Foreground="#2C5270" Margin="0,0,0,7"/>
             <TextBox Text="{Binding RouteOrder, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,18"/>
 
-            <Button Content="Add route location" Command="{Binding AddRouteLocationCommand}"/>
+            <Button Content="Додати зупинку" Command="{Binding AddRouteLocationCommand}"/>
             </StackPanel>
         </Border>
 

@@ -48,19 +48,19 @@ public sealed class ReportViewModel : ViewModelBase
     private static string BuildReportSummary(TripEvent trip, IReadOnlyList<BalanceEntry> balances, IReadOnlyList<Transfer> transfers)
     {
         var builder = new StringBuilder();
-        builder.AppendLine($"Trip report: {trip.Title}");
-        builder.AppendLine($"Created: {DateTime.Now:yyyy-MM-dd HH:mm}");
+        builder.AppendLine($"Звіт про подорож: {trip.Title}");
+        builder.AppendLine($"Створено: {DateTime.Now:dd.MM.yyyy HH:mm}");
         builder.AppendLine();
 
         foreach (var balance in balances)
         {
-            builder.AppendLine($"{balance.ParticipantName}: {balance.Amount:C}");
+            builder.AppendLine($"{balance.ParticipantName}: {UiText.FormatMoney(balance.Amount)}");
         }
 
         if (transfers.Count == 0)
         {
             builder.AppendLine();
-            builder.AppendLine("No pending payments required.");
+            builder.AppendLine("Немає невиконаних платежів.");
             return builder.ToString();
         }
 
@@ -69,7 +69,7 @@ public sealed class ReportViewModel : ViewModelBase
         {
             var fromName = trip.Participants.Single(participant => participant.Id == transfer.FromParticipantId).Name;
             var toName = trip.Participants.Single(participant => participant.Id == transfer.ToParticipantId).Name;
-            builder.AppendLine($"{fromName} pays {transfer.Amount:C} to {toName}.");
+            builder.AppendLine($"{fromName} сплачує {UiText.FormatMoney(transfer.Amount)} {toName}.");
         }
 
         return builder.ToString();

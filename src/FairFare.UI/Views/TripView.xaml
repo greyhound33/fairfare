@@ -13,27 +13,27 @@
                 <DropShadowEffect BlurRadius="12" Direction="270" ShadowDepth="2" Opacity="0.07"/>
             </Border.Effect>
             <StackPanel>
-                <TextBlock Text="Trip title" FontWeight="SemiBold" Foreground="#2C5270"
+                <TextBlock Text="Назва подорожі" FontWeight="SemiBold" Foreground="#2C5270"
                            Margin="0,0,0,7"/>
                 <TextBox Text="{Binding TripTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14"/>
-                <Button Content="Save trip title" Command="{Binding UpdateTripTitleCommand}"
+                <Button Content="Зберегти назву" Command="{Binding UpdateTripTitleCommand}"
                         Margin="0,0,0,22"/>
 
-                <TextBlock Text="Add participant" FontWeight="SemiBold" Foreground="#2C5270"
+                <TextBlock Text="Додати учасника" FontWeight="SemiBold" Foreground="#2C5270"
                            Margin="0,0,0,7"/>
                 <TextBox Text="{Binding ParticipantName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,10"/>
-                <Button Content="Add participant" Command="{Binding AddParticipantCommand}"/>
+                <Button Content="Додати учасника" Command="{Binding AddParticipantCommand}"/>
 
                 <ListBox ItemsSource="{Binding Participants}" SelectedItem="{Binding SelectedParticipant}"
                          Margin="0,14,0,0" Height="150"/>
-                <Button Content="Remove selected participant" Command="{Binding RemoveParticipantCommand}"
+                <Button Content="Видалити вибраного учасника" Command="{Binding RemoveParticipantCommand}"
                         Margin="0,10,0,0"/>
             </StackPanel>
         </Border>
 
         <Border Grid.Column="1" Padding="22" Background="#F7FAFF" CornerRadius="16">
             <StackPanel>
-                <TextBlock Text="Trip overview" FontWeight="Bold" FontSize="20"
+                <TextBlock Text="Про подорож" FontWeight="Bold" FontSize="20"
                            Foreground="#2C5270" Margin="0,0,0,14"/>
                 <TextBlock Text="{Binding TripSummary}" TextWrapping="Wrap" FontSize="15"
                            Foreground="#35566C" LineHeight="24"/>

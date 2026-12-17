@@ -17,7 +17,7 @@ public sealed class ExpensesViewModel : ViewModelBase
     private readonly Action _openExpenseWindow;
     private readonly IAppLogger _logger;
 
-    private string _expenseDescription = "Dinner";
+    private string _expenseDescription = "Вечеря";
     private string _expenseAmount = "120";
     private string? _selectedPayer;
     private string _expenseSummary = string.Empty;
@@ -84,7 +84,7 @@ public sealed class ExpensesViewModel : ViewModelBase
     {
         if (trip.Expenses.Count == 0)
         {
-            return "No expenses recorded yet.";
+            return "Витрат поки немає.";
         }
 
         var builder = new StringBuilder();
@@ -94,7 +94,7 @@ public sealed class ExpensesViewModel : ViewModelBase
             var debtors = expense.Shares
                 .Select(share => trip.Participants.FirstOrDefault(p => p.Id == share.DebtorId)?.Name)
                 .Where(name => name is not null);
-            builder.AppendLine($"{expense.Description}: {expense.TotalAmount:C} paid by {payer} (split: {string.Join(", ", debtors)})");
+            builder.AppendLine($"{expense.Description}: {UiText.FormatMoney(expense.TotalAmount)} — платник: {payer} (поділ: {string.Join(", ", debtors)})");
         }
 
         return builder.ToString();
@@ -105,27 +105,27 @@ public sealed class ExpensesViewModel : ViewModelBase
         var trip = _getTrip();
         if (trip.Participants.Count == 0)
         {
-            _setError("Add at least one participant before creating an expense.");
+            _setError("Додайте хоча б одного учасника, перш ніж створювати витрату.");
             return;
         }
 
         var description = ExpenseDescription.Trim();
         if (string.IsNullOrWhiteSpace(description))
         {
-            _setError("Expense description is required.");
+            _setError("Вкажіть опис витрати.");
             return;
         }
 
         if (!decimal.TryParse(ExpenseAmount, out var amount))
         {
-            _setError("Expense amount must be numeric.");
+            _setError("Сума витрати має бути числом.");
             return;
         }
 
         var payerName = SelectedPayer;
         if (string.IsNullOrWhiteSpace(payerName))
         {
-            _setError("Select a payer.");
+            _setError("Оберіть платника.");
             return;
         }
 
@@ -144,7 +144,7 @@ public sealed class ExpensesViewModel : ViewModelBase
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             _logger.Warn($"AddExpense validation failed: {ex.Message}");
-            _setError(ex.Message);
+            _setError(UiText.LocalizeError(ex.Message));
         }
     }
 

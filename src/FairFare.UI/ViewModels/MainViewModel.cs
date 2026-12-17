@@ -93,7 +93,7 @@ public class MainViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.Error("Failed to load saved trips from database.", ex);
-            ErrorMessage = "Failed to load saved trips from database. Check log file for details.";
+            ErrorMessage = "Не вдалося завантажити подорожі. Перевірте журнал програми.";
             savedTrips = new List<TripEvent>();
         }
 
@@ -108,7 +108,7 @@ public class MainViewModel : ViewModelBase
         }
         else
         {
-            _trip = _eventService.CreateEvent("Weekend in Lviv");
+            _trip = _eventService.CreateEvent("Вихідні у Львові");
             SeedDefaultTrip();
             Save();
             Trips.Add(new TripCardViewModel(_trip));
@@ -129,7 +129,7 @@ public class MainViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.Error($"Failed to persist trip '{_trip.Title}' ({_trip.Id}).", ex);
-            ErrorMessage = "Failed to save changes to the database. See application log for details.";
+            ErrorMessage = "Не вдалося зберегти зміни. Перевірте журнал програми.";
             return false;
         }
     }
@@ -213,18 +213,18 @@ public class MainViewModel : ViewModelBase
 
     private void SeedDefaultTrip()
     {
-        foreach (var participantName in new[] { "Anna", "Maksym", "Olena", "Taras" })
+        foreach (var participantName in new[] { "Анна", "Максим", "Олена", "Тарас" })
         {
             _eventService.AddParticipant(_trip, participantName);
         }
 
-        _routeService.AddLocation(_trip, "Rynok Square", 1);
-        _routeService.AddLocation(_trip, "Lychakiv Cemetery", 2);
-        _routeService.AddLocation(_trip, "Castle Hill", 3);
+        _routeService.AddLocation(_trip, "Площа Ринок", 1);
+        _routeService.AddLocation(_trip, "Личаківський цвинтар", 2);
+        _routeService.AddLocation(_trip, "Високий Замок", 3);
 
         var payerId = _trip.Participants.First().Id;
-        _financialService.AddExpense(_trip, "Hotel booking", 360m, payerId, _trip.Participants.Select(p => p.Id));
-        _financialService.AddExpense(_trip, "Dinner", 180m, _trip.Participants[1].Id, _trip.Participants.Select(p => p.Id));
+        _financialService.AddExpense(_trip, "Проживання в готелі", 360m, payerId, _trip.Participants.Select(p => p.Id));
+        _financialService.AddExpense(_trip, "Вечеря", 180m, _trip.Participants[1].Id, _trip.Participants.Select(p => p.Id));
     }
 
     private void RefreshAll()

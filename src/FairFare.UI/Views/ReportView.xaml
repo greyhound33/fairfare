@@ -8,7 +8,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Button Grid.Row="0" Content="Generate report" Command="{Binding GenerateReportCommand}"
+            <Button Grid.Row="0" Content="Створити звіт" Command="{Binding GenerateReportCommand}"
                     HorizontalAlignment="Left" Margin="0,0,0,16"/>
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <TextBlock Text="{Binding ReportSummary}" FontSize="15" TextWrapping="Wrap"

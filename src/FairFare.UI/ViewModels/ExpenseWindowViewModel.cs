@@ -163,13 +163,12 @@ public sealed class ExpenseWindowViewModel : INotifyPropertyChanged
         }
         catch (ArgumentException ex)
         {
-            // Без технічного хвоста " (Parameter 'percentages')", який .NET додає до повідомлення.
-            ErrorMessage = ex.ParamName is null ? ex.Message : ex.Message.Replace($" (Parameter '{ex.ParamName}')", string.Empty);
+            ErrorMessage = UiText.LocalizeError(ex.Message);
             return;
         }
         catch (InvalidOperationException ex)
         {
-            ErrorMessage = ex.Message;
+            ErrorMessage = UiText.LocalizeError(ex.Message);
             return;
         }
 

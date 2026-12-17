@@ -14,23 +14,23 @@
             </Border.Effect>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <TextBlock Text="Description" FontWeight="SemiBold" Foreground="#2C5270"
+                    <TextBlock Text="Опис" FontWeight="SemiBold" Foreground="#2C5270"
                                Margin="0,0,0,7"/>
                     <TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}"
                              Margin="0,0,0,14"/>
 
-                    <TextBlock Text="Amount" FontWeight="SemiBold" Foreground="#2C5270"
+                    <TextBlock Text="Сума" FontWeight="SemiBold" Foreground="#2C5270"
                                Margin="0,0,0,7"/>
                     <TextBox Text="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}"
                              Margin="0,0,0,14"/>
 
-                    <TextBlock Text="Payer" FontWeight="SemiBold" Foreground="#2C5270"
+                    <TextBlock Text="Хто платив" FontWeight="SemiBold" Foreground="#2C5270"
                                Margin="0,0,0,7"/>
                     <ComboBox ItemsSource="{Binding Payers}"
                               SelectedItem="{Binding SelectedPayer, UpdateSourceTrigger=PropertyChanged}"
                               Margin="0,0,0,14"/>
 
-                    <TextBlock Text="Split between" FontWeight="SemiBold" Foreground="#2C5270"
+                    <TextBlock Text="Поділити між" FontWeight="SemiBold" Foreground="#2C5270"
                                Margin="0,0,0,7"/>
                     <Border BorderBrush="#D7E5ED" Background="#F8FBFF" BorderThickness="1"
                             CornerRadius="8" Padding="10" Margin="0,0,0,14" MaxHeight="150">
@@ -47,9 +47,9 @@
                         </ScrollViewer>
                     </Border>
 
-                    <Button Content="Add expense" Command="{Binding AddExpenseCommand}"
+                    <Button Content="Додати витрату" Command="{Binding AddExpenseCommand}"
                             Margin="0,0,0,9"/>
-                    <Button Content="Custom split..." Command="{Binding OpenExpenseWindowCommand}"
+                    <Button Content="Налаштувати поділ…" Command="{Binding OpenExpenseWindowCommand}"
                             Background="#8BB3C7"/>
                 </StackPanel>
             </ScrollViewer>
