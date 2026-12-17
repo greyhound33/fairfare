@@ -16,7 +16,7 @@ public sealed class EventService : IEventService
 
     public TripEvent CreateEvent(string title)
     {
-        var normalizedTitle = string.IsNullOrWhiteSpace(title) ? "Нова подорож" : title.Trim();
+        var normalizedTitle = string.IsNullOrWhiteSpace(title) ? "New trip" : title.Trim();
         if (normalizedTitle.Length > 200)
         {
             throw new ArgumentException("Trip title must not exceed 200 characters.", nameof(title));
