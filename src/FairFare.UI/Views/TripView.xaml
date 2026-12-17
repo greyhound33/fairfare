@@ -4,14 +4,11 @@
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="1.9*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="White" CornerRadius="16"
-                Padding="20" Margin="0,0,16,0">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="12" Direction="270" ShadowDepth="2" Opacity="0.07"/>
-            </Border.Effect>
+        <Border Style="{StaticResource CardStyle}">
             <StackPanel>
                 <TextBlock Text="Назва подорожі" FontWeight="SemiBold" Foreground="#2C5270"
                            Margin="0,0,0,7"/>
@@ -31,13 +28,14 @@
             </StackPanel>
         </Border>
 
-        <Border Grid.Column="1" Padding="22" Background="#F7FAFF" CornerRadius="16">
-            <StackPanel>
-                <TextBlock Text="Про подорож" FontWeight="Bold" FontSize="20"
-                           Foreground="#2C5270" Margin="0,0,0,14"/>
-                <TextBlock Text="{Binding TripSummary}" TextWrapping="Wrap" FontSize="15"
-                           Foreground="#35566C" LineHeight="24"/>
-            </StackPanel>
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Огляд подорожі"
+                           Style="{StaticResource SectionTitleStyle}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding TripSummary}" Style="{StaticResource SummaryTextStyle}"/>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>
