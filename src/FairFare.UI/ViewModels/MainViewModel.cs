@@ -1,58 +1,28 @@
 ﻿using FairFare.BLL.Interfaces;
+using FairFare.BLL.Logging;
 using FairFare.BLL.Services;
 using FairFare.Domain.Entities;
-using FairFare.Domain.Models;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Text;
+using FairFare.Domain.Interfaces;
 using System.Windows.Input;
 
 namespace FairFare.UI.ViewModels;
 
-public class MainViewModel : INotifyPropertyChanged
+public class MainViewModel : ViewModelBase
 {
     private readonly IEventService _eventService;
     private readonly IFinancialService _financialService;
     private readonly IRouteService _routeService;
-    private readonly IReportService _reportService;
     private readonly TripStorageService _storage;
+    private readonly IAppLogger _logger;
 
-    private TripEvent _trip;
-    private string _tripTitle = "Weekend in Lviv";
-    private string _participantName = string.Empty;
-    private string _expenseDescription = "Dinner";
-    private string _expenseAmount = "120";
-    private string? _selectedPayer;
-    private string? _selectedParticipant;
-    private string _routeLocationName = "Rynok Square";
-    private string _routeOrder = "1";
-    private string _tripSummary = string.Empty;
-    private string _balanceSummary = string.Empty;
-    private string _expenseSummary = string.Empty;
-    private string _routeSummary = string.Empty;
-    private string _reportSummary = string.Empty;
+    private TripEvent _trip = null!;
     private string _errorMessage = string.Empty;
 
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    public ObservableCollection<string> Participants { get; } = new();
-    public ObservableCollection<string> Payers { get; } = new();
-
-    public string TripTitle { get => _tripTitle; set => SetProperty(ref _tripTitle, value); }
-    public string ParticipantName { get => _participantName; set => SetProperty(ref _participantName, value); }
-    public string ExpenseDescription { get => _expenseDescription; set => SetProperty(ref _expenseDescription, value); }
-    public string ExpenseAmount { get => _expenseAmount; set => SetProperty(ref _expenseAmount, value); }
-    public string? SelectedPayer { get => _selectedPayer; set => SetProperty(ref _selectedPayer, value); }
-    public string? SelectedParticipant { get => _selectedParticipant; set => SetProperty(ref _selectedParticipant, value); }
-    public string RouteLocationName { get => _routeLocationName; set => SetProperty(ref _routeLocationName, value); }
-    public string RouteOrder { get => _routeOrder; set => SetProperty(ref _routeOrder, value); }
-    public string TripSummary { get => _tripSummary; private set => SetProperty(ref _tripSummary, value); }
-    public string BalanceSummary { get => _balanceSummary; private set => SetProperty(ref _balanceSummary, value); }
-    public string ExpenseSummary { get => _expenseSummary; private set => SetProperty(ref _expenseSummary, value); }
-    public string RouteSummary { get => _routeSummary; private set => SetProperty(ref _routeSummary, value); }
-    public string ReportSummary { get => _reportSummary; private set => SetProperty(ref _reportSummary, value); }
-    public string ErrorMessage { get => _errorMessage; private set => SetProperty(ref _errorMessage, value); }
+    public string ErrorMessage
+    {
+        get => _errorMessage;
+        private set => SetProperty(ref _errorMessage, value);
+    }
 
     public ICommand CreateTripCommand { get; }
     public ICommand AddParticipantCommand { get; }
@@ -67,22 +37,40 @@ public class MainViewModel : INotifyPropertyChanged
         IFinancialService financialService,
         IRouteService routeService,
         IReportService reportService,
-        TripStorageService storage)
+        TripStorageService storage,
+        IAppLogger? logger = null)
     {
         _eventService = eventService;
         _financialService = financialService;
         _routeService = routeService;
-        _reportService = reportService;
         _storage = storage;
+        _logger = logger ?? NullAppLogger.Instance;
 
-        var saved = Task.Run(() => _storage.LoadFirstAsync()).GetAwaiter().GetResult();
+        Trip = new TripViewModel(eventService, () => _trip, SaveAndRefresh, SetError, ClearError, _logger);
+        Expenses = new ExpensesViewModel(financialService, () => _trip, SaveAndRefresh, SetError, ClearError, _logger);
+        Balances = new BalancesViewModel();
+        Route = new RouteViewModel(routeService, () => _trip, SaveAndRefresh, SetError, ClearError, _logger);
+        Report = new ReportViewModel(financialService, reportService, () => _trip, Save, ClearError, _logger);
+
+        TripEvent? saved = null;
+        try
+        {
+            saved = Task.Run(() => _storage.LoadFirstAsync()).GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Failed to load saved trip from database.", ex);
+            ErrorMessage = "Failed to load saved trip from database. Check log file for details.";
+        }
+
         if (saved is not null)
         {
             _trip = saved;
+            _logger.Info($"Loaded trip '{_trip.Title}' ({_trip.Id}) from database.");
         }
         else
         {
-            _trip = _eventService.CreateEvent(TripTitle);
+            _trip = _eventService.CreateEvent(Trip.TripTitle);
             SeedDefaultTrip();
             Save();
         }
@@ -98,6 +86,9 @@ public class MainViewModel : INotifyPropertyChanged
         RefreshView();
     }
 
+    private void SetError(string message) => ErrorMessage = message;
+    private void ClearError() => ErrorMessage = string.Empty;
+
     private bool Save()
     {
         try
@@ -107,9 +98,17 @@ public class MainViewModel : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            ErrorMessage = "Не вдалося зберегти в БД: " + ex.Message;
+            _logger.Error($"Failed to persist trip '{_trip.Title}' ({_trip.Id}).", ex);
+            ErrorMessage = "Failed to save changes to the database. See application log for details.";
             return false;
         }
+    }
+
+    private bool SaveAndRefresh()
+    {
+        var saved = Save();
+        RefreshAll();
+        return saved;
     }
 
     private void SeedDefaultTrip()
@@ -128,27 +127,9 @@ public class MainViewModel : INotifyPropertyChanged
         _financialService.AddExpense(_trip, "Dinner", 180m, _trip.Participants[1].Id, _trip.Participants.Select(p => p.Id));
     }
 
-    private void RefreshView()
+    private void RefreshAll()
     {
-        var selectedPayer = SelectedPayer;
-        Participants.Clear();
-        Payers.Clear();
-        foreach (var participant in _trip.Participants)
-        {
-            Participants.Add(participant.Name);
-            Payers.Add(participant.Name);
-        }
-
-        SelectedPayer = selectedPayer is not null && Payers.Contains(selectedPayer)
-            ? selectedPayer
-            : Payers.FirstOrDefault();
-
         var balances = _financialService.CalculateBalances(_trip);
-        TripTitle = _trip.Title;
-        TripSummary = BuildTripSummary();
-        BalanceSummary = BuildBalanceSummary(balances);
-        ExpenseSummary = BuildExpenseSummary();
-
         var transfers = _financialService.OptimizeTransfers(_trip);
         RouteSummary = BuildRouteSummary();
         ReportSummary = BuildReportSummary(balances, transfers);
@@ -432,6 +413,10 @@ public class MainViewModel : INotifyPropertyChanged
 
         public bool CanExecute(object? parameter) => true;
 
-        public void Execute(object? parameter) => execute();
+        Trip.Refresh(_trip);
+        Expenses.Refresh(_trip);
+        Balances.Refresh(_trip, balances, transfers);
+        Route.Refresh(_trip);
+        Report.Refresh(_trip, balances, transfers);
     }
 }

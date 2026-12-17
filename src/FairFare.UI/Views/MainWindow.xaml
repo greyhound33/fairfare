@@ -391,7 +391,6 @@
                         </ScrollViewer>
                     </DockPanel>
                 </Border>
-            </TabItem>
 
             <TabItem Header="Маршрут">
                 <Grid>
