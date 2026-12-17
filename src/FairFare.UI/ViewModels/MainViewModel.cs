@@ -3,6 +3,7 @@ using FairFare.BLL.Logging;
 using FairFare.BLL.Services;
 using FairFare.Domain.Entities;
 using FairFare.Domain.Interfaces;
+using System.Windows.Input;
 
 namespace FairFare.UI.ViewModels;
 
@@ -14,7 +15,7 @@ public class MainViewModel : ViewModelBase
     private readonly TripStorageService _storage;
     private readonly IAppLogger _logger;
 
-    private TripEvent _trip;
+    private TripEvent _trip = null!;
     private string _errorMessage = string.Empty;
 
     public string ErrorMessage
@@ -28,6 +29,7 @@ public class MainViewModel : ViewModelBase
     public BalancesViewModel Balances { get; }
     public RouteViewModel Route { get; }
     public ReportViewModel Report { get; }
+    public ICommand CreateTripCommand => Trip.CreateTripCommand;
 
     public MainViewModel(
         IEventService eventService,

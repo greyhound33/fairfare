@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\active_status.jpg" />
     <Resource Include="Assets\create_new_travel.jpg" />
   </ItemGroup>
 

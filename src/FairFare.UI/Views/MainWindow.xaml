@@ -47,6 +47,13 @@
                     <!-- Профіль користувача -->
                     <Border Width="120" Height="50" CornerRadius="25" Background="#D5E8F2" Padding="5">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="36" Height="36" Margin="0,0,6,0">
+                                <Ellipse.Fill>
+                                    <ImageBrush ImageSource="/FairFare.UI;component/Assets/user_icon.jpg" Stretch="UniformToFill"/>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <TextBlock Text="Катерина" Foreground="#5A809E" FontWeight="SemiBold" FontSize="12"
+                                       VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -96,12 +103,11 @@
 
                             <!-- Верх: іконка міста зліва, статус праворуч -->
                             <Grid Grid.Row="0">
-                                <Image Source="/FairFare.UI;component/Assets/autorisations.jpg"
-                                       Width="60" Height="40" HorizontalAlignment="Left" Stretch="Uniform"/>
-                                <Border Background="#D1E7DD" CornerRadius="15" Padding="14,6"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <TextBlock Text="Активна" Foreground="#0F5132" FontWeight="SemiBold" FontSize="13"/>
-                                </Border>
+                                <TextBlock Text="⌂" FontSize="34" Foreground="#568AAB"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                                <Image Source="/FairFare.UI;component/Assets/active_status.jpg"
+                                       Width="130" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                       Stretch="Uniform"/>
                             </Grid>
 
                             <!-- Назва та дати -->
@@ -163,12 +169,11 @@
 
                             <!-- Верх: іконка міста зліва, статус праворуч -->
                             <Grid Grid.Row="0">
-                                <Image Source="/FairFare.UI;component/Assets/vienna.jpg"
-                                       Width="60" Height="40" HorizontalAlignment="Left" Stretch="Uniform"/>
-                                <Border Background="#D6EAF2" CornerRadius="15" Padding="14,6"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <TextBlock Text="Запланована" Foreground="#2C5270" FontWeight="SemiBold" FontSize="13"/>
-                                </Border>
+                                <TextBlock Text="▣" FontSize="34" Foreground="#568AAB"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                                <Image Source="/FairFare.UI;component/Assets/status_planned.jpg"
+                                       Width="130" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                       Stretch="Uniform"/>
                             </Grid>
 
                             <!-- Назва та дати -->
