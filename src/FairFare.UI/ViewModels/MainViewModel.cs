@@ -56,7 +56,6 @@ public class MainViewModel : ViewModelBase
     public ICommand CreateTripCommand { get; }
     public ICommand OpenTripCommand { get; }
     public ICommand ShowDashboardCommand { get; }
-    public ICommand NotificationsCommand { get; }
     public ICommand ProfileCommand { get; }
 
     public MainViewModel(
@@ -82,7 +81,6 @@ public class MainViewModel : ViewModelBase
         CreateTripCommand = new RelayCommand(CreateTrip);
         OpenTripCommand = new RelayCommand(OpenTrip);
         ShowDashboardCommand = new RelayCommand(() => IsShowingTripDetails = false);
-        NotificationsCommand = new RelayCommand(ShowNotifications);
         ProfileCommand = new RelayCommand(ShowProfile);
 
         List<TripEvent> savedTrips;
@@ -188,10 +186,6 @@ public class MainViewModel : ViewModelBase
         _logger.Info($"Selected trip '{_trip.Title}' ({_trip.Id}).");
         RefreshAll();
     }
-
-    private static void ShowNotifications() =>
-        MessageBox.Show("У вас поки немає сповіщень.", "Сповіщення",
-            MessageBoxButton.OK, MessageBoxImage.Information);
 
     private static void ShowProfile() =>
         MessageBox.Show("Профіль користувача ще не налаштовано.", "Профіль",

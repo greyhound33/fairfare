@@ -221,8 +221,7 @@
             </LinearGradientBrush>
         </Grid.Background>
         <Grid.RowDefinitions>
-            <RowDefinition Height="130"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="104"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -232,18 +231,33 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Width="66" Height="66" CornerRadius="16" Background="White" Padding="5"
-                    Margin="28,0,0,0" VerticalAlignment="Center">
-                <Image Source="/FairFare.UI;component/Assets/app_icon.jpg" Stretch="Uniform"/>
-            </Border>
+            <Image Width="72" Height="72" Margin="24,0,0,0" Stretch="Uniform"
+                   Source="/FairFare.UI;component/Assets/app_icon.jpg"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,12,0">
+                <TextBlock Text="{Binding DashboardTitle}" FontSize="27" FontWeight="Bold"
+                           Foreground="{StaticResource TitleBrush}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#8A2727" FontSize="12"
+                           TextWrapping="Wrap" MaxHeight="34">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ErrorMessage}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
-                        Margin="0,0,36,0">
-                <Button Command="{Binding NotificationsCommand}" ToolTip="Сповіщення"
-                        Width="36" Height="36" Margin="0,0,22,0"
-                        Style="{StaticResource HeaderIconButton}">
-                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="22"/>
-                </Button>
+                        Margin="0,0,28,0">
+                <Button Content="+ Створити подорож" Command="{Binding CreateTripCommand}"
+                        Style="{StaticResource PillButton}" Margin="0,0,18,0"
+                        Visibility="{Binding IsShowingDashboard, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                <Button Content="← До списку" Command="{Binding ShowDashboardCommand}"
+                        Style="{StaticResource PillButton}" Margin="0,0,18,0"
+                        Visibility="{Binding IsShowingTripDetails, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 <Button Command="{Binding ProfileCommand}" ToolTip="Профіль"
                         Width="40" Height="40" Style="{StaticResource HeaderIconButton}">
                     <Ellipse Width="36" Height="36">
@@ -256,25 +270,7 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="36,-4,32,18">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding DashboardTitle}" FontSize="30" FontWeight="Bold"
-                           Foreground="{StaticResource TitleBrush}"/>
-                <TextBlock Text="Плануйте пригоди та діліть спільні витрати з друзями без зайвих зусиль"
-                           FontSize="14" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/>
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#A83232"
-                           FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
-            </StackPanel>
-            <Button Grid.Column="1" Content="+ Створити подорож"
-                    Command="{Binding CreateTripCommand}" Style="{StaticResource PillButton}"
-                    VerticalAlignment="Center"/>
-        </Grid>
-
-        <Grid Grid.Row="2" Margin="36,0,28,24">
+        <Grid Grid.Row="1" Margin="32,18,32,24">
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           Visibility="{Binding IsShowingDashboard, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <ItemsControl ItemsSource="{Binding Trips}">
@@ -364,14 +360,7 @@
             </ScrollViewer>
 
             <Grid Visibility="{Binding IsShowingTripDetails, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <Button Content="← До подорожей" Command="{Binding ShowDashboardCommand}"
-                        Style="{StaticResource PillButton}" HorizontalAlignment="Left"
-                        Margin="0,0,0,12"/>
-                <TabControl Grid.Row="1" Style="{StaticResource TripTabs}"
+                <TabControl Style="{StaticResource TripTabs}"
                             ItemContainerStyle="{StaticResource TripTabItem}">
                     <TabItem Header="Подорож">
                         <views:TripView DataContext="{Binding Trip}"/>
