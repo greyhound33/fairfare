@@ -14,6 +14,7 @@ public sealed class ExpensesViewModel : ViewModelBase
     private readonly Func<bool> _saveAndRefresh;
     private readonly Action<string> _setError;
     private readonly Action _clearError;
+    private readonly Action _openExpenseWindow;
     private readonly IAppLogger _logger;
 
     private string _expenseDescription = "Dinner";
@@ -30,6 +31,7 @@ public sealed class ExpensesViewModel : ViewModelBase
     public string ExpenseSummary { get => _expenseSummary; private set => SetProperty(ref _expenseSummary, value); }
 
     public ICommand AddExpenseCommand { get; }
+    public ICommand OpenExpenseWindowCommand { get; }
 
     public ExpensesViewModel(
         IFinancialService financialService,
@@ -37,6 +39,7 @@ public sealed class ExpensesViewModel : ViewModelBase
         Func<bool> saveAndRefresh,
         Action<string> setError,
         Action clearError,
+        Action openExpenseWindow,
         IAppLogger logger)
     {
         _financialService = financialService;
@@ -44,9 +47,11 @@ public sealed class ExpensesViewModel : ViewModelBase
         _saveAndRefresh = saveAndRefresh;
         _setError = setError;
         _clearError = clearError;
+        _openExpenseWindow = openExpenseWindow;
         _logger = logger;
 
         AddExpenseCommand = new RelayCommand(AddExpense);
+        OpenExpenseWindowCommand = new RelayCommand(_openExpenseWindow);
     }
 
     public void Refresh(TripEvent trip)

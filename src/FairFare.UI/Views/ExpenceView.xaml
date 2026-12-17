@@ -30,7 +30,8 @@
                 </ScrollViewer>
             </Border>
 
-            <Button Content="Add expense" Command="{Binding AddExpenseCommand}" Padding="8,4"/>
+            <Button Content="Add expense" Command="{Binding AddExpenseCommand}" Padding="8,4" Margin="0,0,0,8"/>
+            <Button Content="Custom split..." Command="{Binding OpenExpenseWindowCommand}" Padding="8,4"/>
         </StackPanel>
 
         <Border Grid.Column="1" Padding="16" Background="#F7FAFF" CornerRadius="12">

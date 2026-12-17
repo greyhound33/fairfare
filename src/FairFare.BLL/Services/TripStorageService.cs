@@ -15,5 +15,7 @@ public class TripStorageService
         return all.Count > 0 ? all[0] : null;
     }
 
+    public Task<List<TripEvent>> LoadAllAsync() => _repository.GetAllAsync();
+
     public Task SaveAsync(TripEvent tripEvent) => _repository.SaveAsync(tripEvent);
 }

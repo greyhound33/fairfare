@@ -27,7 +27,7 @@ public sealed class TripViewModel : ViewModelBase
     public string? SelectedParticipant { get => _selectedParticipant; set => SetProperty(ref _selectedParticipant, value); }
     public string TripSummary { get => _tripSummary; private set => SetProperty(ref _tripSummary, value); }
 
-    public ICommand CreateTripCommand { get; }
+    public ICommand UpdateTripTitleCommand { get; }
     public ICommand AddParticipantCommand { get; }
     public ICommand RemoveParticipantCommand { get; }
 
@@ -46,7 +46,7 @@ public sealed class TripViewModel : ViewModelBase
         _clearError = clearError;
         _logger = logger;
 
-        CreateTripCommand = new RelayCommand(CreateTrip);
+        UpdateTripTitleCommand = new RelayCommand(UpdateTripTitle);
         AddParticipantCommand = new RelayCommand(AddParticipant);
         RemoveParticipantCommand = new RelayCommand(RemoveParticipant);
     }
@@ -78,7 +78,7 @@ public sealed class TripViewModel : ViewModelBase
         return string.Join(Environment.NewLine, lines);
     }
 
-    private void CreateTrip()
+    private void UpdateTripTitle()
     {
         var title = TripTitle.Trim();
         if (string.IsNullOrWhiteSpace(title))
