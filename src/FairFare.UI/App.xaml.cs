@@ -42,7 +42,7 @@ public partial class App : Application
         {
             _logger.Error("Startup database initialization failed.", ex);
             MessageBox.Show(
-                "Unable to connect to the database. Check FAIRFARE_CONNECTION (.env) and ensure PostgreSQL is running.\n\nDetails were written to the application log.",
+                "Не вдалося підключитися до бази даних. Перевірте FAIRFARE_CONNECTION у файлі .env і переконайтеся, що PostgreSQL запущено.\n\nПодробиці записано до журналу програми.",
                 "FairFare",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
@@ -58,7 +58,7 @@ public partial class App : Application
     {
         _logger.Error("Unhandled UI exception.", e.Exception);
         MessageBox.Show(
-            "An unexpected error occurred. Details have been recorded in the log file.",
+            "Сталася неочікувана помилка. Подробиці записано до журналу програми.",
             "FairFare",
             MessageBoxButton.OK,
             MessageBoxImage.Error);

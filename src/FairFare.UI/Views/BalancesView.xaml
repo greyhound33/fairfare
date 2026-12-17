@@ -1,28 +1,35 @@
 ﻿<UserControl x:Class="FairFare.UI.Views.BalancesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="12">
+    <Grid Margin="0,4,0,0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Margin="0,0,8,0" Padding="16" Background="#F7FAFF" CornerRadius="12">
-            <StackPanel>
-                <TextBlock Text="Net balances" FontWeight="Bold" FontSize="17" Margin="0,0,0,12"/>
+        <Border Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Баланси учасників" Style="{StaticResource SectionTitleStyle}"/>
+                    <TextBlock Text="Додатний баланс — учаснику винні; від'ємний — учасник винен."
+                               Foreground="{StaticResource MutedBrush}" FontSize="13"
+                               TextWrapping="Wrap" Margin="0,0,0,14"/>
+                </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <TextBlock Text="{Binding BalanceSummary}" FontSize="15" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding BalanceSummary}" Style="{StaticResource SummaryTextStyle}"/>
                 </ScrollViewer>
-            </StackPanel>
+            </DockPanel>
         </Border>
 
-        <Border Grid.Column="1" Margin="8,0,0,0" Padding="16" Background="#F7FAFF" CornerRadius="12">
-            <StackPanel>
-                <TextBlock Text="Optimized settlement plan" FontWeight="Bold" FontSize="17" Margin="0,0,0,12"/>
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="План розрахунків"
+                           Style="{StaticResource SectionTitleStyle}"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <TextBlock Text="{Binding SettlementSummary}" FontSize="15" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding SettlementSummary}" Style="{StaticResource SummaryTextStyle}"/>
                 </ScrollViewer>
-            </StackPanel>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

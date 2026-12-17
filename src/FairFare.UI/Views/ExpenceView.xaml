@@ -1,42 +1,83 @@
 ﻿<UserControl x:Class="FairFare.UI.Views.ExpensesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="12">
+    <Grid Margin="0,4,0,0">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="1.9*"/>
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0" Margin="0,0,16,0">
-            <TextBlock Text="Description" FontWeight="Bold" Margin="0,0,0,6"/>
-            <TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-
-            <TextBlock Text="Amount" FontWeight="Bold" Margin="0,0,0,6"/>
-            <TextBox Text="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-
-            <TextBlock Text="Payer" FontWeight="Bold" Margin="0,0,0,6"/>
-            <ComboBox ItemsSource="{Binding Payers}" SelectedItem="{Binding SelectedPayer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-
-            <TextBlock Text="Split between" FontWeight="Bold" Margin="0,0,0,6"/>
-            <Border BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,0,0,12" MaxHeight="160">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding SplitParticipants}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </Border>
-
-            <Button Content="Add expense" Command="{Binding AddExpenseCommand}" Padding="8,4"/>
-        </StackPanel>
-
-        <Border Grid.Column="1" Padding="16" Background="#F7FAFF" CornerRadius="12">
+        <Border Style="{StaticResource CardStyle}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <TextBlock Text="{Binding ExpenseSummary}" TextWrapping="Wrap" FontSize="14"/>
+                <StackPanel>
+                    <TextBlock Text="Опис витрати" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Text="{Binding ExpenseDescription, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Наприклад: вечеря"/>
+
+                    <TextBlock Text="Сума" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox Text="{Binding ExpenseAmount, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Сума у валюті витрати"/>
+
+                    <TextBlock Text="Хто платив?" Style="{StaticResource FieldLabelStyle}"/>
+                    <Border Background="{StaticResource FieldBrush}" CornerRadius="12"
+                            Padding="8" Margin="0,0,0,14" MaxHeight="150">
+                        <ListBox ItemsSource="{Binding Payers}"
+                                 SelectedItem="{Binding SelectedPayer, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ListBoxStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="30" Height="30" Fill="#72AFCB"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center"
+                                                   Margin="10,0,0,0"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <TextBlock Text="Поділити між" Style="{StaticResource FieldLabelStyle}"/>
+                    <Border Background="{StaticResource FieldBrush}" CornerRadius="12"
+                            Padding="8" Margin="0,0,0,14" MaxHeight="180">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding SplitParticipants}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#E2F2FA" CornerRadius="12"
+                                                Padding="10,5" Margin="0,0,0,6">
+                                            <CheckBox Content="{Binding Name}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      Foreground="#1F3A4A" FontSize="14"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Button Content="Додати витрату порівну"
+                            Command="{Binding AddExpenseCommand}"
+                            Style="{StaticResource PillButton}" Margin="0,0,0,8"/>
+                    <Button Content="+ Власний розподіл"
+                            Command="{Binding OpenExpenseWindowCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                </StackPanel>
             </ScrollViewer>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Витрати подорожі"
+                           Style="{StaticResource SectionTitleStyle}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding ExpenseSummary}" Style="{StaticResource SummaryTextStyle}"/>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

@@ -22,13 +22,13 @@ public sealed class BalancesViewModel : ViewModelBase
     {
         if (balances.Count == 0)
         {
-            return "No participants yet.";
+            return "У подорожі ще немає учасників.";
         }
 
         var builder = new StringBuilder();
         foreach (var balance in balances)
         {
-            builder.AppendLine($"{balance.ParticipantName}: {balance.Amount:C}");
+            builder.AppendLine($"{balance.ParticipantName}: {UiText.FormatMoney(balance.Amount)}");
         }
 
         return builder.ToString();
@@ -38,7 +38,7 @@ public sealed class BalancesViewModel : ViewModelBase
     {
         if (transfers.Count == 0)
         {
-            return "All balances are settled. No transfers required.";
+            return "Усі розрахунки завершено. Перекази не потрібні.";
         }
 
         var builder = new StringBuilder();
@@ -46,7 +46,7 @@ public sealed class BalancesViewModel : ViewModelBase
         {
             var fromName = trip.Participants.Single(participant => participant.Id == transfer.FromParticipantId).Name;
             var toName = trip.Participants.Single(participant => participant.Id == transfer.ToParticipantId).Name;
-            builder.AppendLine($"{fromName} pays {transfer.Amount:C} to {toName}.");
+            builder.AppendLine($"{fromName} сплачує {UiText.FormatMoney(transfer.Amount)} {toName}.");
         }
 
         return builder.ToString();

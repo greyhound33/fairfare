@@ -3,6 +3,7 @@ using FairFare.BLL.Logging;
 using FairFare.Domain.Entities;
 using FairFare.Domain.Interfaces;
 using FairFare.Domain.Models;
+using System.Globalization;
 
 namespace FairFare.BLL.Services;
 
@@ -24,15 +25,15 @@ public sealed class ReportService : IReportService
 
         var summary = new List<string>
         {
-            $"Trip report: {tripEvent.Title}",
-            $"Participants: {tripEvent.Participants.Count}",
-            $"Expenses: {tripEvent.Expenses.Count}",
-            $"Transfers: {transfers.Count}"
+            $"Звіт про подорож: {tripEvent.Title}",
+            $"Учасників: {tripEvent.Participants.Count}",
+            $"Витрат: {tripEvent.Expenses.Count}",
+            $"Переказів: {transfers.Count}"
         };
 
         foreach (var balance in balances)
         {
-            summary.Add($"{balance.ParticipantName}: {balance.Amount:C}");
+            summary.Add($"{balance.ParticipantName}: {FormatMoney(balance.Amount)}");
         }
 
         if (transfers.Count > 0)
@@ -41,19 +42,19 @@ public sealed class ReportService : IReportService
             {
                 var fromName = tripEvent.Participants.Single(participant => participant.Id == transfer.FromParticipantId).Name;
                 var toName = tripEvent.Participants.Single(participant => participant.Id == transfer.ToParticipantId).Name;
-                summary.Add($"{fromName} transfers {transfer.Amount:C} to {toName}.");
+                summary.Add($"{fromName} переказує {FormatMoney(transfer.Amount)} {toName}.");
             }
         }
         else
         {
-            summary.Add("No pending payments are required.");
+            summary.Add("Немає невиконаних платежів.");
         }
 
         var report = new Report
         {
             EventId = tripEvent.Id,
             Event = tripEvent,
-            Title = $"{tripEvent.Title} summary",
+            Title = $"Звіт: {tripEvent.Title}",
             Summary = string.Join(Environment.NewLine, summary),
             CreatedAt = DateTime.UtcNow
         };
@@ -62,4 +63,7 @@ public sealed class ReportService : IReportService
         _logger.Info($"Generated report '{report.Title}' with {transfers.Count} transfer(s).");
         return report;
     }
+
+    private static string FormatMoney(decimal amount) =>
+        $"{amount.ToString("N2", CultureInfo.GetCultureInfo("uk-UA"))} ₴";
 }

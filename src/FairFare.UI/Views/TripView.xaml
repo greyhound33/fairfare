@@ -1,30 +1,41 @@
 ﻿<UserControl x:Class="FairFare.UI.Views.TripView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="12">
+    <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="1.9*"/>
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0" Margin="0,0,16,0">
-            <TextBlock Text="Trip title" FontWeight="Bold" Margin="0,0,0,6"/>
-            <TextBox Text="{Binding TripTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-            <Button Content="Create trip" Command="{Binding CreateTripCommand}" Padding="8,4" Margin="0,0,0,16"/>
-
-            <TextBlock Text="Add participant" FontWeight="Bold" Margin="0,0,0,6"/>
-            <TextBox Text="{Binding ParticipantName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
-            <Button Content="Add participant" Command="{Binding AddParticipantCommand}" Padding="8,4"/>
-
-            <ListBox ItemsSource="{Binding Participants}" SelectedItem="{Binding SelectedParticipant}" Margin="0,12,0,0" Height="180"/>
-            <Button Content="Remove selected participant" Command="{Binding RemoveParticipantCommand}" Padding="8,4" Margin="0,8,0,0"/>
-        </StackPanel>
-
-        <Border Grid.Column="1" Padding="16" Background="#F8FBFF" CornerRadius="12">
+        <Border Style="{StaticResource CardStyle}">
             <StackPanel>
-                <TextBlock Text="Trip overview" FontWeight="Bold" FontSize="18" Margin="0,0,0,12"/>
-                <TextBlock Text="{Binding TripSummary}" TextWrapping="Wrap" FontSize="14"/>
+                <TextBlock Text="Назва подорожі" FontWeight="SemiBold" Foreground="#2C5270"
+                           Margin="0,0,0,7"/>
+                <TextBox Text="{Binding TripTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14"/>
+                <Button Content="Зберегти назву" Command="{Binding UpdateTripTitleCommand}"
+                        Margin="0,0,0,22"/>
+
+                <TextBlock Text="Додати учасника" FontWeight="SemiBold" Foreground="#2C5270"
+                           Margin="0,0,0,7"/>
+                <TextBox Text="{Binding ParticipantName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,10"/>
+                <Button Content="Додати учасника" Command="{Binding AddParticipantCommand}"/>
+
+                <ListBox ItemsSource="{Binding Participants}" SelectedItem="{Binding SelectedParticipant}"
+                         Margin="0,14,0,0" Height="150"/>
+                <Button Content="Видалити вибраного учасника" Command="{Binding RemoveParticipantCommand}"
+                        Margin="0,10,0,0"/>
             </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Огляд подорожі"
+                           Style="{StaticResource SectionTitleStyle}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding TripSummary}" Style="{StaticResource SummaryTextStyle}"/>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

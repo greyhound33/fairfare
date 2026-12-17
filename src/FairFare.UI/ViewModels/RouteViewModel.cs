@@ -15,7 +15,7 @@ public sealed class RouteViewModel : ViewModelBase
     private readonly Action _clearError;
     private readonly IAppLogger _logger;
 
-    private string _routeLocationName = "Rynok Square";
+    private string _routeLocationName = "Площа Ринок";
     private string _routeOrder = "1";
     private string _routeSummary = string.Empty;
 
@@ -53,7 +53,7 @@ public sealed class RouteViewModel : ViewModelBase
     {
         if (trip.RouteLocations.Count == 0)
         {
-            return "No route locations yet.";
+            return "У маршруті ще немає зупинок.";
         }
 
         var builder = new StringBuilder();
@@ -70,7 +70,7 @@ public sealed class RouteViewModel : ViewModelBase
         var locationName = RouteLocationName.Trim();
         if (string.IsNullOrWhiteSpace(locationName))
         {
-            _setError("Route location name is required.");
+            _setError("Вкажіть назву місця.");
             return;
         }
 
@@ -78,7 +78,7 @@ public sealed class RouteViewModel : ViewModelBase
         var orderText = RouteOrder.Trim();
         if (!int.TryParse(orderText, out var parsedOrder))
         {
-            _setError("Route order must be a whole number.");
+            _setError("Порядок зупинки має бути цілим числом.");
             return;
         }
 
@@ -92,7 +92,7 @@ public sealed class RouteViewModel : ViewModelBase
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             _logger.Warn($"AddRouteLocation validation failed: {ex.Message}");
-            _setError(ex.Message);
+            _setError(UiText.LocalizeError(ex.Message));
         }
     }
 }

@@ -37,10 +37,10 @@ public class ReportServiceTests
 
         var report = service.CreateReport(trip, balances, Array.Empty<Transfer>());
 
-        Assert.Equal("Weekend summary", report.Title);
-        Assert.Contains("Trip report: Weekend", report.Summary);
-        Assert.Contains("Participants: 2", report.Summary);
-        Assert.Contains("No pending payments are required.", report.Summary);
+        Assert.Equal("Звіт: Weekend", report.Title);
+        Assert.Contains("Звіт про подорож: Weekend", report.Summary);
+        Assert.Contains("Учасників: 2", report.Summary);
+        Assert.Contains("Немає невиконаних платежів.", report.Summary);
         Assert.Same(trip, report.Event);
         Assert.Contains(report, trip.Reports);
     }
@@ -67,8 +67,8 @@ public class ReportServiceTests
 
         var report = service.CreateReport(trip, balances, transfers);
 
-        Assert.Contains("Maksym transfers", report.Summary);
-        Assert.Contains("to Anna", report.Summary);
+        Assert.Contains("Maksym переказує", report.Summary);
+        Assert.Contains("Anna.", report.Summary);
     }
 
     [Fact]

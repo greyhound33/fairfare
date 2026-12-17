@@ -15,7 +15,7 @@ public sealed class TripViewModel : ViewModelBase
     private readonly Action _clearError;
     private readonly IAppLogger _logger;
 
-    private string _tripTitle = "Weekend in Lviv";
+    private string _tripTitle = "Вихідні у Львові";
     private string _participantName = string.Empty;
     private string? _selectedParticipant;
     private string _tripSummary = string.Empty;
@@ -27,7 +27,7 @@ public sealed class TripViewModel : ViewModelBase
     public string? SelectedParticipant { get => _selectedParticipant; set => SetProperty(ref _selectedParticipant, value); }
     public string TripSummary { get => _tripSummary; private set => SetProperty(ref _tripSummary, value); }
 
-    public ICommand CreateTripCommand { get; }
+    public ICommand UpdateTripTitleCommand { get; }
     public ICommand AddParticipantCommand { get; }
     public ICommand RemoveParticipantCommand { get; }
 
@@ -46,7 +46,7 @@ public sealed class TripViewModel : ViewModelBase
         _clearError = clearError;
         _logger = logger;
 
-        CreateTripCommand = new RelayCommand(CreateTrip);
+        UpdateTripTitleCommand = new RelayCommand(UpdateTripTitle);
         AddParticipantCommand = new RelayCommand(AddParticipant);
         RemoveParticipantCommand = new RelayCommand(RemoveParticipant);
     }
@@ -68,28 +68,28 @@ public sealed class TripViewModel : ViewModelBase
         var participants = trip.Participants.Select(participant => participant.Name);
         var lines = new List<string>
         {
-            $"Trip: {trip.Title}",
-            $"Status: {(trip.IsActive ? "Active" : "Completed")}",
-            $"Participants: {string.Join(", ", participants)}",
-            $"Expenses recorded: {trip.Expenses.Count}",
-            $"Route stops: {trip.RouteLocations.Count}"
+            $"Подорож: {trip.Title}",
+            $"Статус: {(trip.IsActive ? "Активна" : "Завершена")}",
+            $"Учасники: {string.Join(", ", participants)}",
+            $"Зафіксовано витрат: {trip.Expenses.Count}",
+            $"Зупинок маршруту: {trip.RouteLocations.Count}"
         };
 
         return string.Join(Environment.NewLine, lines);
     }
 
-    private void CreateTrip()
+    private void UpdateTripTitle()
     {
         var title = TripTitle.Trim();
         if (string.IsNullOrWhiteSpace(title))
         {
-            _setError("Trip title cannot be empty.");
+            _setError("Вкажіть назву подорожі.");
             return;
         }
 
         if (title.Length > 200)
         {
-            _setError("Trip title must not exceed 200 characters.");
+            _setError("Назва подорожі не може перевищувати 200 символів.");
             return;
         }
 
@@ -104,7 +104,7 @@ public sealed class TripViewModel : ViewModelBase
         var name = ParticipantName.Trim();
         if (string.IsNullOrWhiteSpace(name))
         {
-            _setError("Participant name is required.");
+            _setError("Вкажіть ім’я учасника.");
             return;
         }
 
@@ -118,7 +118,7 @@ public sealed class TripViewModel : ViewModelBase
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
             _logger.Warn($"AddParticipant validation failed: {ex.Message}");
-            _setError(ex.Message);
+            _setError(UiText.LocalizeError(ex.Message));
         }
     }
 
@@ -127,7 +127,7 @@ public sealed class TripViewModel : ViewModelBase
         var name = SelectedParticipant;
         if (string.IsNullOrWhiteSpace(name))
         {
-            _setError("Select a participant to remove.");
+            _setError("Оберіть учасника, якого потрібно видалити.");
             return;
         }
 
@@ -147,7 +147,7 @@ public sealed class TripViewModel : ViewModelBase
         catch (InvalidOperationException ex)
         {
             _logger.Warn($"RemoveParticipant validation failed: {ex.Message}");
-            _setError(ex.Message);
+            _setError(UiText.LocalizeError(ex.Message));
         }
     }
 }
