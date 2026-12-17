@@ -4,6 +4,7 @@
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -15,7 +16,7 @@
                     <TextBlock Text="{Binding BalanceSummary}" FontSize="15" TextWrapping="Wrap"
                                Foreground="#35566C" LineHeight="24"/>
                 </ScrollViewer>
-            </StackPanel>
+            </DockPanel>
         </Border>
 
         <Border Grid.Column="1" Margin="8,0,0,0" Padding="22" Background="#F7FAFF" CornerRadius="16">
@@ -26,7 +27,7 @@
                     <TextBlock Text="{Binding SettlementSummary}" FontSize="15" TextWrapping="Wrap"
                                Foreground="#35566C" LineHeight="24"/>
                 </ScrollViewer>
-            </StackPanel>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

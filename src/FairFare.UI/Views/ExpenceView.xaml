@@ -4,6 +4,7 @@
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="1.9*"/>
         </Grid.ColumnDefinitions>
 
@@ -60,6 +61,16 @@
                 <TextBlock Text="{Binding ExpenseSummary}" TextWrapping="Wrap" FontSize="15"
                            Foreground="#35566C" LineHeight="24"/>
             </ScrollViewer>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Витрати подорожі"
+                           Style="{StaticResource SectionTitleStyle}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding ExpenseSummary}" Style="{StaticResource SummaryTextStyle}"/>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

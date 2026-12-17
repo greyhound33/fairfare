@@ -4,6 +4,7 @@
     <Grid Margin="8">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="20"/>
             <ColumnDefinition Width="1.9*"/>
         </Grid.ColumnDefinitions>
 

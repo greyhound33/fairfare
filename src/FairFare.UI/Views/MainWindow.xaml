@@ -232,13 +232,10 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Button Command="{Binding ShowDashboardCommand}" ToolTip="До списку подорожей"
-                    Background="Transparent" BorderThickness="0" Cursor="Hand"
-                    Margin="28,0,0,0" Padding="0">
-                <Border Width="66" Height="66" CornerRadius="16" Background="White" Padding="5">
-                    <Image Source="/FairFare.UI;component/Assets/app_icon.jpg" Stretch="Uniform"/>
-                </Border>
-            </Button>
+            <Border Width="66" Height="66" CornerRadius="16" Background="White" Padding="5"
+                    Margin="28,0,0,0" VerticalAlignment="Center">
+                <Image Source="/FairFare.UI;component/Assets/app_icon.jpg" Stretch="Uniform"/>
+            </Border>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="0,0,36,0">
