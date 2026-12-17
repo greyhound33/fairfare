@@ -260,12 +260,16 @@
                         Visibility="{Binding IsShowingTripDetails, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 <Button Command="{Binding ProfileCommand}" ToolTip="Профіль"
                         Width="40" Height="40" Style="{StaticResource HeaderIconButton}">
-                    <Ellipse Width="36" Height="36">
-                        <Ellipse.Fill>
-                            <ImageBrush ImageSource="/FairFare.UI;component/Assets/user_icon.jpg"
-                                        Stretch="UniformToFill"/>
-                        </Ellipse.Fill>
-                    </Ellipse>
+                    <Grid Width="36" Height="36">
+                        <Grid.Clip>
+                            <EllipseGeometry Center="18,18" RadiusX="18" RadiusY="18"/>
+                        </Grid.Clip>
+                        <Ellipse Fill="#72AFCB"/>
+                        <Ellipse Width="14" Height="14" Fill="#C6E7F6"
+                                 VerticalAlignment="Top" Margin="0,5,0,0"/>
+                        <Ellipse Width="27" Height="20" Fill="#C6E7F6"
+                                 VerticalAlignment="Top" Margin="0,22,0,0"/>
+                    </Grid>
                 </Button>
             </StackPanel>
         </Grid>
