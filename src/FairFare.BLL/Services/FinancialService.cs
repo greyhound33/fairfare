@@ -1,3 +1,4 @@
+using FairFare.BLL.Calculators;
 using FairFare.BLL.Interfaces;
 using FairFare.BLL.Logging;
 using FairFare.Domain.Entities;
@@ -44,6 +45,11 @@ public sealed class FinancialService : IFinancialService
             return new ExpenseValidationResult { IsValid = false, Message = "Expense total must be greater than zero." };
         }
 
+        if (!MoneyMath.HasAtMostTwoDecimals(totalAmount))
+        {
+            return new ExpenseValidationResult { IsValid = false, Message = "Expense total must have at most two decimal places." };
+        }
+
         if (debtors.Count == 0)
         {
             return new ExpenseValidationResult { IsValid = false, Message = "At least one participant must be selected for the split." };
@@ -67,6 +73,11 @@ public sealed class FinancialService : IFinancialService
         if (debtorIds is null)
         {
             throw new ArgumentNullException(nameof(debtorIds));
+        }
+
+        if (!MoneyMath.HasAtMostTwoDecimals(totalAmount))
+        {
+            throw new ArgumentException("Expense total must have at most two decimal places.", nameof(totalAmount));
         }
 
         var normalizedDescription = string.IsNullOrWhiteSpace(description) ? "Trip expense" : description.Trim();

@@ -36,6 +36,10 @@ public class FinancialServiceTests
         Assert.False(zeroAmount.IsValid);
         Assert.Equal("Expense total must be greater than zero.", zeroAmount.Message);
 
+        var excessPrecision = service.ValidateExpense(trip, trip.Participants[0].Id, 10.005m, new[] { trip.Participants[1].Id });
+        Assert.False(excessPrecision.IsValid);
+        Assert.Equal("Expense total must have at most two decimal places.", excessPrecision.Message);
+
         var emptyDebtors = service.ValidateExpense(trip, trip.Participants[0].Id, 100m, Array.Empty<Guid>());
         Assert.False(emptyDebtors.IsValid);
         Assert.Equal("At least one participant must be selected for the split.", emptyDebtors.Message);
