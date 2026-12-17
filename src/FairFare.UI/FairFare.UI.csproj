@@ -30,12 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\autorisation.jpg" />
-    <Resource Include="Assets\background.jpg" />
-    <Resource Include="Assets\icon.jpg" />
-    <Resource Include="Assets\register.jpg" />
-    <Resource Include="Assets\status_planned.jpg" />
-    <Resource Include="Assets\user_icon.jpg" />
+    <Resource Include="Assets\app_icon.jpg" />
   </ItemGroup>
 
 </Project>
