@@ -6,6 +6,7 @@ using FairFare.BLL.Services;
 using FairFare.Domain.Entities;
 using FairFare.Domain.Interfaces;
 using FairFare.UI.Views;
+using System.Windows;
 
 namespace FairFare.UI.ViewModels;
 
@@ -19,7 +20,7 @@ public class MainViewModel : ViewModelBase
 
     private TripEvent _trip = null!;
     private string _errorMessage = string.Empty;
-    private string _newTripTitle = string.Empty;
+    private bool _isShowingTripDetails;
 
     public string ErrorMessage
     {
@@ -35,14 +36,28 @@ public class MainViewModel : ViewModelBase
     public ObservableCollection<TripCardViewModel> Trips { get; } = new();
     public TripCardViewModel? SelectedTrip { get; private set; }
 
-    public string NewTripTitle
+    public bool IsShowingTripDetails
     {
-        get => _newTripTitle;
-        set => SetProperty(ref _newTripTitle, value);
+        get => _isShowingTripDetails;
+        private set
+        {
+            if (SetProperty(ref _isShowingTripDetails, value))
+            {
+                OnPropertyChanged(nameof(IsShowingDashboard));
+                OnPropertyChanged(nameof(DashboardTitle));
+            }
+        }
     }
+    public bool IsShowingDashboard => !IsShowingTripDetails;
+    public string DashboardTitle => IsShowingTripDetails && SelectedTrip is not null
+        ? SelectedTrip.Title
+        : "Ваші подорожі";
 
     public ICommand CreateTripCommand { get; }
     public ICommand OpenTripCommand { get; }
+    public ICommand ShowDashboardCommand { get; }
+    public ICommand NotificationsCommand { get; }
+    public ICommand ProfileCommand { get; }
 
     public MainViewModel(
         IEventService eventService,
@@ -66,6 +81,9 @@ public class MainViewModel : ViewModelBase
         Report = new ReportViewModel(financialService, reportService, () => _trip, Save, ClearError, _logger);
         CreateTripCommand = new RelayCommand(CreateTrip);
         OpenTripCommand = new RelayCommand(OpenTrip);
+        ShowDashboardCommand = new RelayCommand(() => IsShowingTripDetails = false);
+        NotificationsCommand = new RelayCommand(ShowNotifications);
+        ProfileCommand = new RelayCommand(ShowProfile);
 
         List<TripEvent> savedTrips;
         try
@@ -125,20 +143,11 @@ public class MainViewModel : ViewModelBase
 
     private void CreateTrip()
     {
-        var title = NewTripTitle.Trim();
-        if (string.IsNullOrWhiteSpace(title))
-        {
-            SetError("Назва подорожі не може бути порожньою.");
+        var dialog = new NewTripWindow { Owner = Application.Current.MainWindow };
+        if (dialog.ShowDialog() != true)
             return;
-        }
 
-        if (title.Length > 200)
-        {
-            SetError("Назва подорожі не може перевищувати 200 символів.");
-            return;
-        }
-
-        var trip = _eventService.CreateEvent(title);
+        var trip = _eventService.CreateEvent(dialog.TripTitle);
         try
         {
             Task.Run(() => _storage.SaveAsync(trip)).GetAwaiter().GetResult();
@@ -151,20 +160,19 @@ public class MainViewModel : ViewModelBase
         }
 
         Trips.Add(new TripCardViewModel(trip));
-        NewTripTitle = string.Empty;
         ClearError();
-        SelectTrip(Trips[^1]);
+        SelectTrip(Trips[^1], showDetails: true);
     }
 
     private void OpenTrip(object? parameter)
     {
         if (parameter is TripCardViewModel trip)
         {
-            SelectTrip(trip);
+            SelectTrip(trip, showDetails: true);
         }
     }
 
-    private void SelectTrip(TripCardViewModel selectedTrip)
+    private void SelectTrip(TripCardViewModel selectedTrip, bool showDetails = false)
     {
         if (SelectedTrip is not null)
         {
@@ -174,10 +182,20 @@ public class MainViewModel : ViewModelBase
         SelectedTrip = selectedTrip;
         selectedTrip.IsSelected = true;
         _trip = selectedTrip.Trip;
+        IsShowingTripDetails = showDetails;
         OnPropertyChanged(nameof(SelectedTrip));
+        OnPropertyChanged(nameof(DashboardTitle));
         _logger.Info($"Selected trip '{_trip.Title}' ({_trip.Id}).");
         RefreshAll();
     }
+
+    private static void ShowNotifications() =>
+        MessageBox.Show("У вас поки немає сповіщень.", "Сповіщення",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+
+    private static void ShowProfile() =>
+        MessageBox.Show("Профіль користувача ще не налаштовано.", "Профіль",
+            MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void OpenExpenseWindow()
     {
@@ -215,6 +233,7 @@ public class MainViewModel : ViewModelBase
         {
             trip.Refresh();
         }
+        OnPropertyChanged(nameof(DashboardTitle));
 
         var balances = _financialService.CalculateBalances(_trip);
         var transfers = _financialService.OptimizeTransfers(_trip);

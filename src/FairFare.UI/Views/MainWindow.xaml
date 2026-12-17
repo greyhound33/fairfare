@@ -4,8 +4,9 @@
         xmlns:views="clr-namespace:FairFare.UI.Views"
         Title="FairFare" Height="820" Width="1100" MinHeight="700" MinWidth="900"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI"
-        Background="#EEF6F9">
+        Background="#EAF5F8">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         <SolidColorBrush x:Key="TitleBrush" Color="#2C5270"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#5A809E"/>
         <SolidColorBrush x:Key="PrimaryBrush" Color="#5F93AD"/>
@@ -20,10 +21,18 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="22"
-                                Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Pill" Background="{TemplateBinding Background}"
+                                CornerRadius="22" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Pill" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -31,143 +40,189 @@
     </Window.Resources>
 
     <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#EAF5F8" Offset="0"/>
+                <GradientStop Color="#CDE8F0" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
         <Grid.RowDefinitions>
-            <RowDefinition Height="86"/>
+            <RowDefinition Height="130"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="250"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Background="#8BBCD3">
+        <Grid Grid.Row="0" Background="#98C5D8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Image Source="/FairFare.UI;component/Assets/app_icon.jpg" Width="70" Height="70"
-                   Margin="28,0,0,0" Stretch="Uniform"/>
-            <Border Grid.Column="2" Background="#F4F9FC" CornerRadius="24" Padding="18,9"
-                    Margin="0,0,32,0" VerticalAlignment="Center">
-                <TextBlock Text="Мій профіль" Foreground="{StaticResource MutedBrush}" FontSize="14"/>
-            </Border>
+            <Button Command="{Binding ShowDashboardCommand}" ToolTip="До списку подорожей"
+                    Background="Transparent" BorderThickness="0" Cursor="Hand"
+                    Margin="28,0,0,0" Padding="0">
+                <Border Width="66" Height="66" CornerRadius="16" Background="White" Padding="5">
+                    <Image Source="/FairFare.UI;component/Assets/app_icon.jpg" Stretch="Uniform"/>
+                </Border>
+            </Button>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                        Margin="0,0,32,0">
+                <Button Command="{Binding NotificationsCommand}" ToolTip="Сповіщення"
+                        Width="50" Height="50" Margin="0,0,14,0"
+                        Background="#DCEEF6" Foreground="{StaticResource MutedBrush}"
+                        BorderThickness="0" FontSize="20" Cursor="Hand">
+                    <TextBlock Text="♧" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Button>
+                <Button Command="{Binding ProfileCommand}" ToolTip="Профіль"
+                        Height="50" MinWidth="120" Padding="14,4"
+                        Background="#DCEEF6" Foreground="{StaticResource MutedBrush}"
+                        BorderThickness="0" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="38" Height="38" Margin="0,0,8,0">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/FairFare.UI;component/Assets/user_icon.jpg"
+                                            Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <TextBlock Text="Мій профіль" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Margin="32,18,32,12">
+        <Grid Grid.Row="1" Margin="36,-4,32,18">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Ваші подорожі" FontSize="30" FontWeight="SemiBold"
+                <TextBlock Text="{Binding DashboardTitle}" FontSize="30" FontWeight="Bold"
                            Foreground="{StaticResource TitleBrush}"/>
-                <TextBlock Text="Плануйте пригоди та діліть спільні витрати з друзями"
+                <TextBlock Text="Плануйте пригоди та діліть спільні витрати з друзями без зайвих зусиль"
                            FontSize="14" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/>
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="#A83232"
-                           FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                           FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBox Width="190" Height="42" Margin="0,0,10,0" Padding="12,8"
-                         VerticalContentAlignment="Center"
-                         Text="{Binding NewTripTitle, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="Назва нової подорожі"/>
-                <Button Content="+ Створити" Command="{Binding CreateTripCommand}"
-                        Style="{StaticResource PillButton}"/>
-            </StackPanel>
+            <Button Grid.Column="1" Content="+ Створити подорож"
+                    Command="{Binding CreateTripCommand}" Style="{StaticResource PillButton}"
+                    VerticalAlignment="Center"/>
         </Grid>
 
-        <ScrollViewer Grid.Row="2" Margin="32,0,24,8" VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding Trips}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Width="480" Height="215" Background="White" CornerRadius="20"
-                                Margin="0,0,16,12" Padding="20">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="12" Direction="270" ShadowDepth="3" Opacity="0.08"/>
-                            </Border.Effect>
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="BorderBrush" Value="Transparent"/>
-                                    <Setter Property="BorderThickness" Value="0"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="BorderBrush" Value="#5F93AD"/>
-                                            <Setter Property="BorderThickness" Value="2"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
+        <Grid Grid.Row="2" Margin="36,0,28,24">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding IsShowingDashboard, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ItemsControl ItemsSource="{Binding Trips}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="500" Height="290" Background="White" CornerRadius="24"
+                                    Margin="0,0,24,20" Padding="25">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="15" Direction="270" ShadowDepth="4" Opacity="0.10"/>
+                                </Border.Effect>
                                 <Grid>
-                                    <TextBlock Text="✈" FontSize="26" Foreground="{StaticResource PrimaryBrush}"/>
-                                    <Border CornerRadius="14" Padding="10,5"
-                                            HorizontalAlignment="Right">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#D1E7DD"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsActive}" Value="False">
-                                                        <Setter Property="Background" Value="#E2EDF5"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource TitleBrush}"
-                                                   FontSize="12" FontWeight="SemiBold"/>
-                                    </Border>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <TextBlock Text="✈" FontSize="30" Foreground="{StaticResource PrimaryBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <Border CornerRadius="16" Padding="13,6" HorizontalAlignment="Right"
+                                                VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#D1E7DD"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="Background" Value="#D6EAF2"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Status}" Foreground="#2C5270"
+                                                       FontWeight="SemiBold" FontSize="13"/>
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                                        <TextBlock Text="{Binding Title}" FontSize="27" FontWeight="Bold"
+                                                   Foreground="#2C4A60" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Participants}" FontSize="13"
+                                                   Foreground="#7A9EBA" Margin="0,4,0,0"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding TotalSpent, StringFormat='Витрачено: {0:N2} ₴'}"
+                                                   Foreground="#5A809E" FontSize="13"/>
+                                        <TextBlock Text="{Binding RouteStopCount, StringFormat='Зупинок маршруту: {0}'}"
+                                                   Foreground="#7A9EBA" FontSize="12" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                    <Grid Grid.Row="3">
+                                        <ItemsControl ItemsSource="{Binding ParticipantInitials}"
+                                                      VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Width="32" Height="32" CornerRadius="16"
+                                                            Background="#D6EAF2" Margin="0,0,5,0">
+                                                        <TextBlock Text="{Binding}" Foreground="#5A809E"
+                                                                   FontSize="10" FontWeight="Bold"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Content="Відкрити →" HorizontalAlignment="Right"
+                                                Command="{Binding DataContext.OpenTripCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}" Background="Transparent"
+                                                BorderBrush="{x:Null}" Foreground="{StaticResource MutedBrush}"
+                                                FontWeight="SemiBold" FontSize="14" Cursor="Hand"/>
+                                    </Grid>
                                 </Grid>
-                                <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                                    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold"
-                                               Foreground="{StaticResource TitleBrush}"
-                                               TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Participants}" FontSize="13"
-                                               Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"
-                                               TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <StackPanel Grid.Row="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding TotalSpent, StringFormat='Витрачено: {0:N2}'}"
-                                               Foreground="{StaticResource MutedBrush}" FontSize="13"/>
-                                    <TextBlock Text="{Binding RouteStopCount, StringFormat='Зупинок маршруту: {0}'}"
-                                               Foreground="{StaticResource MutedBrush}" FontSize="13" Margin="0,4,0,0"/>
-                                </StackPanel>
-                                <Button Grid.Row="3" Content="Відкрити →" HorizontalAlignment="Right"
-                                        Command="{Binding DataContext.OpenTripCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
-                                        CommandParameter="{Binding}" Background="Transparent"
-                                        BorderBrush="{x:Null}" Foreground="{StaticResource MutedBrush}"
-                                        FontWeight="SemiBold" Cursor="Hand"/>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
 
-        <TabControl Grid.Row="3" Margin="32,0,32,18">
-            <TabItem Header="Подорож">
-                <views:TripView DataContext="{Binding Trip}"/>
-            </TabItem>
-            <TabItem Header="Витрати">
-                <views:ExpensesView DataContext="{Binding Expenses}"/>
-            </TabItem>
-            <TabItem Header="Баланс">
-                <views:BalancesView DataContext="{Binding Balances}"/>
-            </TabItem>
-            <TabItem Header="Маршрут">
-                <views:RouteView DataContext="{Binding Route}"/>
-            </TabItem>
-            <TabItem Header="Звіт">
-                <views:ReportView DataContext="{Binding Report}"/>
-            </TabItem>
-        </TabControl>
+            <Grid Visibility="{Binding IsShowingTripDetails, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Button Content="← До подорожей" Command="{Binding ShowDashboardCommand}"
+                        Style="{StaticResource PillButton}" HorizontalAlignment="Left"
+                        Margin="0,0,0,12"/>
+                <TabControl Grid.Row="1">
+                    <TabItem Header="Подорож">
+                        <views:TripView DataContext="{Binding Trip}"/>
+                    </TabItem>
+                    <TabItem Header="Витрати">
+                        <views:ExpensesView DataContext="{Binding Expenses}"/>
+                    </TabItem>
+                    <TabItem Header="Баланс">
+                        <views:BalancesView DataContext="{Binding Balances}"/>
+                    </TabItem>
+                    <TabItem Header="Маршрут">
+                        <views:RouteView DataContext="{Binding Route}"/>
+                    </TabItem>
+                    <TabItem Header="Звіт">
+                        <views:ReportView DataContext="{Binding Report}"/>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>
